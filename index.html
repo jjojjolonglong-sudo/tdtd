@@ -198,6 +198,7 @@ function clean(html){
   if(n.nodeType!==1)continue;
   const t=n.tagName;if(t==='SCRIPT'||t==='STYLE'||t==='IFRAME'||t==='OBJECT'||t==='EMBED')continue;
   if(n.classList.contains('para-memo')||n.classList.contains('memo')){const v=memoTxt(n).trim();if(v)old.push([dst,v]);continue}
+  if(t==='MARK'&&!(n.getAttribute('data-memo')||'').trim()){walk(n,dst);continue}   // 메모 없는 형광펜은 남기지 않아요
   if(t==='MARK'){const e=document.createElement('mark');e.className='hl';e.dataset.m=(n.getAttribute('data-m')||'').replace(/[^a-z0-9]/gi,'').slice(0,16)||newId();
    const v=n.getAttribute('data-memo');if(v&&v.trim())e.setAttribute('data-memo',v);walk(n,e);dst.append(e);continue}
   if(!['DIV','P','BR','SPAN','B','I','U','STRONG','EM'].includes(t)&&!BLK.includes(t)){walk(n,dst);continue}
@@ -427,6 +428,7 @@ seed();ed.classList.toggle('blank',!ed.textContent.trim());
 addEventListener('click',()=>{tm.style.display='none'});
 
 /* ---------- 형광펜·메모 (2026-12-04 개편: 문단 잠금·문단 메모 → 읽기 모드 + 영역 메모) ----------
+   메모가 빈 채로 닫히면 형광펜도 같이 지워져요(형광펜만 칠하기는 없음, 2026-12-04 결정).
    본문에서 고른 부분을 <mark class="hl" data-m="번호" data-memo="메모">로 칠해요. 여러 문단에 걸치면 같은 번호로 조각이 나뉘고, 메모 글은 첫 조각에만 담아요.
    메모 상자는 본문 오른쪽 여백(#ml)에서 자기 줄 높이를 찾아가고, 앞 메모와 겹치면 그 아래로 밀려나요.
    연결선(#mlv)은 본문 바깥 틈에서만 꺾여 이어져서 본문을 가리지 않아요. 아래로 밀린 메모일수록 꺾이는 세로선이 본문 쪽으로 붙어서 선끼리 안 엇갈려요.
@@ -459,7 +461,8 @@ function makeBox(id){const el=document.createElement('div'),ta=document.createEl
  el.append(ta,del);ml.append(el);const b={el,ta};
  ta.addEventListener('input',()=>{setMemo(id,ta.value);fit(ta);memoDirty();relayout()});
  ta.addEventListener('focus',()=>{activeId=id;hot(id,true)});
- ta.addEventListener('blur',()=>{hot(id,false);if(activeId===id)activeId=null;setTimeout(relayout,0)});   // 빈 메모는 닫히면 사라지고 형광펜만 남아요
+ ta.addEventListener('blur',()=>{if(!document.hasFocus())return;hot(id,false);if(activeId===id)activeId=null;   // 다른 창으로 갔다 온 건 닫힌 게 아니에요
+  if(!memoOf(id).trim()&&segs(id).length&&!isStale)removeNote(id);else setTimeout(relayout,0)});   // 빈 메모는 닫히면 형광펜까지 같이 지워요(형광펜만 칠하기는 없음)
  ta.addEventListener('keydown',e=>{if(e.key==='Escape')ta.blur()});
  el.addEventListener('mouseenter',()=>hot(id,true));el.addEventListener('mouseleave',()=>{if(document.activeElement!==ta)hot(id,false)});
  del.onmousedown=e=>e.preventDefault();del.onclick=()=>removeNote(id);
@@ -491,7 +494,8 @@ function removeNote(id){if(isStale)return;segs(id).forEach(m=>{const p=m.parentN
 function mpOpen(id){mpId=id;activeId=id;hot(id,true);const t=segs(id).map(m=>m.textContent).join(' ').replace(/\s+/g,' ').trim(),q=$('mpq'),bq=document.createElement('b');
  bq.textContent=t.length>40?t.slice(0,40)+'…':t;q.replaceChildren(bq);$('mpt').value=memoOf(id);$('mp').classList.remove('hide');
  const ta=$('mpt');ta.style.height='auto';ta.style.height=Math.max(ta.scrollHeight,60)+'px';ta.focus({preventScroll:true})}
-function mpClose(){if(!mpId)return;$('mp').classList.add('hide');hot(mpId,false);if(activeId===mpId)activeId=null;mpId=null;$('mpt').blur();relayout()}
+function mpClose(){if(!mpId)return;const id=mpId;$('mp').classList.add('hide');hot(id,false);if(activeId===id)activeId=null;mpId=null;$('mpt').blur();
+ if(!memoOf(id).trim()&&segs(id).length&&!isStale)removeNote(id);else relayout()}
 $('mpt').addEventListener('input',()=>{const ta=$('mpt');if(!mpId)return;setMemo(mpId,ta.value);ta.style.height='auto';ta.style.height=Math.max(ta.scrollHeight,60)+'px';memoDirty();refresh()});
 $('mp').addEventListener('click',e=>{if(e.target===$('mp'))mpClose()});
 $('mpd').onclick=()=>{if(mpId)removeNote(mpId)};
