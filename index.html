@@ -6,6 +6,7 @@
 <title>TDTD</title>
 <style>
 *{box-sizing:border-box}
+:root{--hl:#fef08a;--hlh:#fde047;--mmb:#f3f4f6;--mmbd:#fde047;--mmh:#fefce8;--mmhd:#eab308;--ln:#d1d5db;--lnh:#eab308;--mtx:#374151}
 html,body{height:100%;margin:0;overscroll-behavior:none}
 body{font:13px system-ui,-apple-system,'Segoe UI',sans-serif;color:#111827;background:#fff;display:flex;flex-direction:column;overflow:hidden}
 button,select,input{font:inherit}
@@ -45,23 +46,24 @@ header.nw #hc{order:3;flex-basis:100%}
 #ed.gap>div,#ed.gap>p{margin-bottom:1em}
 #ed.ind,#ed.ind div,#ed.ind p{text-indent:1em}
 /* 형광펜·메모 */
-mark.hl{background:#fef08a;color:inherit;padding:0}
+mark.hl{background:var(--hl);color:inherit;padding:0}
 #ed.rd mark.hl{cursor:pointer}
-#ed.narrow mark.hl[data-memo]{text-decoration:underline dotted #ca8a04;text-underline-offset:3px}
+#ed.nomemo mark.hl{background:none!important;cursor:auto!important;text-decoration:none!important}   /* 메모 숨기기: 형광펜도 같이 안 보여요 */
+#ed.narrow mark.hl[data-memo]{text-decoration:underline dotted var(--mmhd);text-underline-offset:3px}
 #ml{position:absolute;left:0;top:0;width:0;height:0}
 #mlv{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
-#mlv path{fill:none;stroke:#d1d5db;stroke-width:1}
-.mm{position:absolute;background:#f3f4f6;border-left:2px solid #fde047;padding:3px 24px 3px 9px;z-index:10}
-.mm textarea,#mpt{display:block;width:100%;border:0;outline:0;background:none;resize:none;overflow:hidden;padding:0;margin:0;font:.85rem/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color:#374151}
+#mlv path{fill:none;stroke:var(--ln);stroke-width:1}
+.mm{position:absolute;background:var(--mmb);border-left:2px solid var(--mmbd);padding:3px 24px 3px 9px;z-index:10}
+.mm textarea,#mpt{display:block;width:100%;border:0;outline:0;background:none;resize:none;overflow:hidden;padding:0;margin:0;font:.85rem/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--mtx)}
 .mm textarea::placeholder,#mpt::placeholder{color:#9ca3af}
 .mdel{position:absolute;right:2px;top:2px;width:20px;height:20px;padding:0;background:none;color:#9ca3af;display:flex;align-items:center;justify-content:center;opacity:0}
 .mdel:hover{color:#dc2626}.mm:hover .mdel,.mm:focus-within .mdel{opacity:1}
 .mdel svg,#msel svg,#mpd svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 #msel{position:fixed;z-index:60;height:28px;padding:0 10px;display:flex;align-items:center;gap:5px;background:#111827;color:#fff;font-size:12px;font-weight:500;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 #mp{position:fixed;inset:0;z-index:9000;background:rgba(17,24,39,.15);display:flex;align-items:flex-end;justify-content:center}
-#mp .sh{width:100%;max-width:560px;background:#fff;border-top:2px solid #fde047;padding:10px 14px 18px;box-shadow:0 -4px 12px rgba(0,0,0,.08)}
+#mp .sh{width:100%;max-width:560px;background:#fff;border-top:2px solid var(--mmbd);padding:10px 14px 18px;box-shadow:0 -4px 12px rgba(0,0,0,.08)}
 .mph{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-#mpq{flex:1;min-width:0;font-size:12px;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mpq b{font-weight:400;background:#fef08a;color:#374151}
+#mpq{flex:1;min-width:0;font-size:12px;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mpq b{font-weight:400;background:var(--hl);color:var(--mtx)}
 #mpd{width:28px;height:28px;padding:0;background:none;color:#9ca3af;display:flex;align-items:center;justify-content:center}#mpd:hover{color:#dc2626}
 #mpt{font-size:16px;min-height:3em}
 #pomo{position:absolute;left:0;top:0;bottom:0;width:256px;padding:16px 16px 56px;flex-direction:column;justify-content:space-between;z-index:20;pointer-events:none;user-select:none;font-size:12px}
@@ -77,6 +79,39 @@ footer{position:fixed;left:0;right:0;bottom:0;display:flex;gap:16px;align-items:
 #gate{position:fixed;inset:0;background:#fff;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center}
 @media (max-width:760px),(hover:none) and (pointer:coarse){#ed{font-size:18px}#hc{display:none}header{padding:6px 10px}.g{gap:3px}.tb{padding:0 6px}.sep{margin:0 2px}}   /* 휴대폰: 본문 18px, 위 글자수 줄은 숨김(아래 줄에 있음) */
 #gate p{max-width:440px;line-height:1.7;font-size:15px;margin:0}
+/* ---------- 스킨: 포스터 (prps 포스터 스킨과 같은 색 — 미색 종이·파란 잉크·코랄 분홍) ---------- */
+body.sk-poster{--ink:#1c3a80;--line:#2a60c6;--muted:#7584ad;--side:#e9e6cf;--card:#f4f2e3;--pink:#f8dcd8;--coral:#ef7f86;--coral2:#e05d68;--soft:rgba(42,96,198,.35);
+ --hl:#f9cfcb;--hlh:#f3a9ac;--mmb:#f8dcd8;--mmbd:#ef7f86;--mmh:#f5c3bf;--mmhd:#e05d68;--ln:rgba(42,96,198,.4);--lnh:#e05d68;--mtx:#1c3a80;
+ --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .16 0 0 0 0 .38 0 0 0 0 .78 0 0 0 .1 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+ background:var(--card) var(--grain);color:var(--ink)}
+.sk-poster header{background:var(--pink) var(--grain);border-bottom:1.5px solid var(--line)}
+.sk-poster .tb,.sk-poster .ib,.sk-poster .fb,.sk-poster #ti,.sk-poster #pomo button,.sk-poster .menu,.sk-poster .menu button{border-radius:0}
+.sk-poster .tb{background:transparent;border:1.5px solid var(--line);color:var(--line);font-weight:600}
+.sk-poster .tb:hover{background:var(--line);color:var(--card)}
+.sk-poster .tg{border-color:var(--soft);color:var(--muted)}
+.sk-poster .tg.on,.sk-poster .ib.tg.on{background:var(--line);border-color:var(--line);color:var(--card)}
+.sk-poster .ib{color:var(--line)}.sk-poster .ib:hover{background:rgba(42,96,198,.12)}
+.sk-poster .ib.sw{background:transparent;border:1.5px solid var(--line);color:var(--line)}.sk-poster .ib.sw:hover{background:var(--line);color:var(--card)}
+.sk-poster .ib.tg{color:var(--muted);border:1.5px solid var(--soft)}
+.sk-poster .fb{background:var(--card);border:1.5px solid var(--line);color:var(--ink);font-weight:600}.sk-poster .fb .cv{stroke:var(--line)}
+.sk-poster #ti{border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.sk-poster .sep{background:var(--soft)}
+.sk-poster #hc{color:var(--muted)}.sk-poster #hc b{color:var(--ink)}.sk-poster #hc i{color:var(--soft)}
+.sk-poster #ed:empty:before,.sk-poster #ed.blank>div:first-child::before{color:var(--muted)}
+.sk-poster .mm{border-left-width:2px}
+.sk-poster .mdel,.sk-poster #mpd{color:var(--muted)}.sk-poster .mdel:hover,.sk-poster #mpd:hover{color:var(--coral2)}
+.sk-poster .mm textarea::placeholder,.sk-poster #mpt::placeholder{color:var(--muted)}
+.sk-poster #msel{background:var(--line);color:var(--card);box-shadow:3px 3px 0 var(--coral)}
+.sk-poster #mp{background:rgba(28,58,128,.12)}
+.sk-poster #mp .sh{background:var(--card) var(--grain);border-top:1.5px solid var(--line);box-shadow:0 -3px 0 var(--coral)}
+.sk-poster #mpq{color:var(--muted)}
+.sk-poster #pomo button{background:transparent;border:1.5px solid var(--line);color:var(--line);font-weight:600}.sk-poster #pomo button:hover{background:var(--line);color:var(--card)}
+.sk-poster #pd,.sk-poster .ph{color:var(--ink)!important}.sk-poster #pl,.sk-poster .pd{color:var(--muted)}
+.sk-poster footer{background:var(--pink) var(--grain);border-top:1.5px solid var(--line);color:var(--muted)}.sk-poster #st{color:var(--muted)}
+.sk-poster .menu{background:var(--card);border:1.5px solid var(--line);box-shadow:4px 4px 0 var(--coral)}
+.sk-poster .menu button{color:var(--ink)}.sk-poster .menu button:hover,.sk-poster #fm button.cur{background:var(--pink)}
+.sk-poster #fm .nw{color:var(--line);border-top:1.5px solid var(--soft)}
+.sk-poster #gate{background:var(--card) var(--grain)}.sk-poster .pri{background:var(--line);color:var(--card);border:0;box-shadow:3px 3px 0 var(--coral)}.sk-poster .pri:hover{background:var(--ink);color:var(--card)}
 </style></head><body>
 <div id="gate" class="hide">
  <p>원고를 안전하게 보관하기 위해 저장 폴더를 선택하고 권한을 허용해주세요.<br><small style="color:#6b7280">브라우저 데이터를 삭제하면 폴더 연결이 끊어질 수 있습니다. 같은 폴더를 다시 연결하면 원고가 그대로 불러와집니다.</small></p>
@@ -98,6 +133,7 @@ footer{position:fixed;left:0;right:0;bottom:0;display:flex;gap:16px;align-items:
   <button id="brd" class="ib tg" title="편집 모드 켜기/끄기 — 끄면 읽기 모드(본문은 잠기고, 글을 골라 형광펜·메모만 달 수 있어요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.6 2.4l3 3L5.5 13.5H2.5v-3z"/><path d="M9 4l3 3"/></svg></button>
   <button id="bpip" class="ib tg" hidden title="글자수만 따로 작은 창으로 (항상 위에 떠 있음)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="3" width="12.4" height="10" rx="1"/><rect x="8.2" y="8.2" width="4.6" height="3.4" fill="currentColor" stroke="none"/></svg></button>
   <button id="bin" class="ib" hidden title="앱 설치"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2v8M4.9 7.3 8 10.4l3.1-3.1M2.8 13.6h10.4"/></svg></button>
+  <button id="bsk" class="ib" title="스킨 바꾸기 (기본 / 포스터)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a6 6 0 1 0 0 12c.8 0 1.2-.5 1.2-1.1 0-.8-.7-1.1-.7-1.7 0-.6.5-1.1 1.1-1.1h1.6A2.8 2.8 0 0 0 14 7.3C14 4.4 11.3 2 8 2z"/><circle cx="5" cy="7.3" r=".6"/><circle cx="6.7" cy="4.7" r=".6"/><circle cx="10" cy="4.7" r=".6"/></svg></button>
   <button id="brl" class="ib" title="새로고침"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 8.2A5.2 5.2 0 1 1 11.6 4.4"/><path d="M12.3 1.9v3h-3"/></svg></button>
  </div>
  <div id="hc" title="공백 포함 글자수"><span>오늘</span> <b id="hct">0</b> <i>/</i> <span>전체</span> <b id="hca">0</b></div>
@@ -110,6 +146,7 @@ footer{position:fixed;left:0;right:0;bottom:0;display:flex;gap:16px;align-items:
   <button id="bp" class="ib tg" title="문단 간격"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5h12M2 5.5h9M2 10.5h12M2 13.5h9"/></svg></button><span class="sep"></span>
   <button id="bm" class="tb sw" title="여백">여백 중간</button>
   <button id="bv" class="tb tg on" title="날짜별 글자수 기록">기록</button>
+  <button id="bmo" class="tb tg on" title="형광펜·메모 보이기/숨기기">메모</button>
  </div>
 </header>
 <div id="stale" class="hide"><span id="stt"></span><button id="sre">다시 불러오기</button><button id="sgo">그래도 이걸로 쓰기</button></div>
@@ -179,7 +216,7 @@ function load(html){mpClose();activeId=null;boxes.forEach(b=>b.el.remove());boxe
 function layout(){
  const W=main.clientWidth;if(!W)return;
  const pn=pomoOn?256:0;narrow=W-Math.max(24,pn)-340<420;   // 오른쪽 메모 칸(340)을 두고도 본문이 420 넘게 남아야 여백 메모, 아니면 누르면 뜨는 창
- const mn=!narrow&&ed.querySelector('mark.hl')?340:0;ed.classList.toggle('narrow',narrow);let l,r;
+ const mn=memoOn&&!narrow&&ed.querySelector('mark.hl')?340:0;ed.classList.toggle('narrow',narrow);ed.classList.toggle('nomemo',!memoOn);let l,r;
  if(!S.margin){l=Math.max(24,pn);r=Math.max(24,mn)}
  else{const side=Math.max(24,pn,mn);let w=Math.min(MW[S.margin],W-2*side);w=Math.max(w,Math.min(320,W-48));l=r=Math.max(24,(W-w)/2)}
  wrap.style.paddingLeft=l+'px';wrap.style.paddingRight=r+'px'}
@@ -229,7 +266,7 @@ function ui(){
  ed.style.fontSize=(ZB+ZO[zI])+'px';$('bz').textContent=ZB+ZO[zI];
  ed.style.fontFamily=FONTS[S.font][1];ed.style.lineHeight=LEAD[S.lead];ed.classList.toggle('ind',!!S.indent);ed.classList.toggle('gap',!!S.para);
  $('bf').textContent=FONTS[S.font][0];$('bl').textContent=LEAD[S.lead].toFixed(1);$('bm').textContent='여백 '+MARG[S.margin];
- $('bi').classList.toggle('on',!!S.indent);$('bp').classList.toggle('on',!!S.para);$('bv').classList.toggle('on',pomoOn);
+ $('bi').classList.toggle('on',!!S.indent);$('bp').classList.toggle('on',!!S.para);$('bv').classList.toggle('on',pomoOn);$('bmo').classList.toggle('on',memoOn);
  $('pomo').style.display=pomoOn?'flex':'none';layout();relayout()}
 async function persist(){
  const o={font:FK[S.font],indent:!!S.indent,leading:LK[S.lead],para:!!S.para,margin:MOB?pcMargin:S.margin};   // 휴대폰의 여백은 PC 설정에 안 씀
@@ -242,6 +279,7 @@ const cyc=(k,n)=>()=>{S[k]=(S[k]+1)%n;ui();persist()};
 $('bf').onclick=cyc('font',3);$('bl').onclick=cyc('lead',3);$('bm').onclick=cyc('margin',4);
 $('bi').onclick=()=>{S.indent^=1;ui();persist()};$('bp').onclick=()=>{S.para^=1;ui();persist()};
 $('bv').onclick=()=>{pomoOn=!pomoOn;ui()};
+$('bmo').onclick=()=>{memoOn=!memoOn;try{localStorage.setItem('tdtd_memo',memoOn?'1':'0')}catch(e){}if(!memoOn){mpClose();boxes.forEach(b=>b.el.remove());boxes.clear();activeId=null}ui()};
 /* 정렬: 커서 문단에 적용, 라벨은 현재 문단 기준 */
 const ALI=['M2 3.5h12M2 6.5h12M2 9.5h12M2 12.5h12','M2 3.5h12M2 6.5h8M2 9.5h12M2 12.5h8','M2 3.5h12M4 6.5h8M2 9.5h12M4 12.5h8','M2 3.5h12M6 6.5h8M2 9.5h12M6 12.5h8'];
 const setAl=i=>{alignI=i;$('ba').innerHTML=`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${ALI[i]}"/></svg>`;$('ba').title='커서가 있는 문단 정렬: '+AL[i][1]};setAl(0);
@@ -393,7 +431,7 @@ addEventListener('click',()=>{tm.style.display='none'});
    메모 상자는 본문 오른쪽 여백(#ml)에서 자기 줄 높이를 찾아가고, 앞 메모와 겹치면 그 아래로 밀려나요.
    연결선(#mlv)은 본문 바깥 틈에서만 꺾여 이어져서 본문을 가리지 않아요. 아래로 밀린 메모일수록 꺾이는 세로선이 본문 쪽으로 붙어서 선끼리 안 엇갈려요.
    화면이 좁으면(휴대폰) 여백 메모 대신 형광펜을 누르면 아래에서 메모 창이 열려요. */
-let narrow=false,activeId=null,selR=null,mpId=null;const boxes=new Map(),hotS=new Set(),mlv=$('mlv'),ml=$('ml');
+let narrow=false,activeId=null,selR=null,mpId=null,memoOn=true;try{memoOn=localStorage.getItem('tdtd_memo')!=='0'}catch(e){}const boxes=new Map(),hotS=new Set(),mlv=$('mlv'),ml=$('ml');
 const newId=()=>Math.random().toString(36).slice(2,10);
 const segs=id=>[...ed.querySelectorAll('mark.hl[data-m="'+id+'"]')];
 function groups(){const g=new Map();ed.querySelectorAll('mark.hl').forEach(m=>{if(!m.dataset.m)m.dataset.m=newId();const k=m.dataset.m;if(!g.has(k))g.set(k,[]);g.get(k).push(m)});return g}
@@ -403,7 +441,7 @@ function setMemo(id,v){segs(id).forEach((m,i)=>{if(i===0&&v.trim())m.setAttribut
 function tidyMarks(){const keep=new Map();ed.querySelectorAll('mark.hl').forEach(m=>{const v=m.getAttribute('data-memo');if(v&&!keep.has(m.dataset.m))keep.set(m.dataset.m,v);if(!m.textContent)m.remove()});
  groups().forEach((s,id)=>s.forEach((m,i)=>{const v=keep.get(id);if(i===0&&v){if(m.getAttribute('data-memo')!==v)m.setAttribute('data-memo',v)}else if(m.hasAttribute('data-memo'))m.removeAttribute('data-memo')}))}
 function hot(id,on){if(!id)return;on?hotS.add(id):hotS.delete(id);const q=[...hotS];
- $('hotcss').textContent=q.length?q.map(i=>`mark.hl[data-m="${i}"]`).join(',')+'{background:#fde047}'+q.map(i=>`#mlv path[data-m="${i}"]`).join(',')+'{stroke:#eab308}'+q.map(i=>`.mm[data-m="${i}"]`).join(',')+'{background:#fefce8;border-left-color:#eab308}':''}
+ $('hotcss').textContent=q.length?q.map(i=>`mark.hl[data-m="${i}"]`).join(',')+'{background:var(--hlh)}'+q.map(i=>`#mlv path[data-m="${i}"]`).join(',')+'{stroke:var(--lnh)}'+q.map(i=>`.mm[data-m="${i}"]`).join(',')+'{background:var(--mmh);border-left-color:var(--mmhd)}':''}
 function wrapRange(r,id){
  if(!ed.contains(r.startContainer))r.setStart(ed,0);if(!ed.contains(r.endContainer))r.setEnd(ed,ed.childNodes.length);
  let root=r.commonAncestorContainer;if(root.nodeType===3)root=root.parentNode;if(root!==ed&&!ed.contains(root))return[];
@@ -428,7 +466,7 @@ function makeBox(id){const el=document.createElement('div'),ta=document.createEl
  return b}
 let lmT=0;function relayout(){if(lmT)return;lmT=requestAnimationFrame(()=>{lmT=0;layoutMemos()})}
 function layoutMemos(){
- const g=groups(),want=narrow?[]:[...g.keys()].filter(id=>id===activeId||g.get(id).some(m=>m.getAttribute('data-memo')));
+ const g=groups(),want=narrow||!memoOn?[]:[...g.keys()].filter(id=>id===activeId||g.get(id).some(m=>m.getAttribute('data-memo')));
  for(const[id,b]of boxes)if(!want.includes(id)&&document.activeElement!==b.ta){b.el.remove();boxes.delete(id)}
  if(!want.length){mlv.innerHTML='';return}
  const wr=wrap.getBoundingClientRect(),er=ed.getBoundingClientRect(),sx=er.right-wr.left+6,mx=er.right-wr.left+32,mw=Math.max(160,Math.min(300,wr.width-mx-16));
@@ -441,7 +479,7 @@ function layoutMemos(){
   if(!pushed){k=0;P+=`<path data-m="${o.id}" d="M${sx} ${ay}H${mx}"/>`}
   else{k++;const vx=Math.round(Math.max(sx+4,mx-6-5*(k-1)))+.5,by=Math.round(y+12)+.5;P+=`<path data-m="${o.id}" d="M${sx} ${ay}H${vx}V${by}H${mx}"/>`}}
  mlv.setAttribute('width',wr.width);mlv.setAttribute('height',Math.max(wrap.scrollHeight,bottom+48));mlv.innerHTML=P}
-function openMemo(id){if(narrow)return mpOpen(id);activeId=id;layoutMemos();const b=boxes.get(id);if(!b)return;
+function openMemo(id){if(!memoOn){memoOn=true;try{localStorage.setItem('tdtd_memo','1')}catch(e){}ui()}if(narrow)return mpOpen(id);activeId=id;layoutMemos();const b=boxes.get(id);if(!b)return;
  const r=b.el.getBoundingClientRect(),c=main.getBoundingClientRect();if(r.bottom>c.bottom-40||r.top<c.top)main.scrollTop+=r.top-c.top-c.height/3;
  b.ta.focus({preventScroll:true});const n=b.ta.value.length;b.ta.setSelectionRange(n,n)}
 function addNote(r){if(!r)return;if(isStale)return say('최신본이 아니어서 메모를 달 수 없어요');const id=newId(),ms=wrapRange(r,id);
@@ -458,20 +496,25 @@ $('mpt').addEventListener('input',()=>{const ta=$('mpt');if(!mpId)return;setMemo
 $('mp').addEventListener('click',e=>{if(e.target===$('mp'))mpClose()});
 $('mpd').onclick=()=>{if(mpId)removeNote(mpId)};
 /* 형광펜 누르기: 읽기 모드에선 그 메모 열기, 편집 모드에선 짝 메모만 잠깐 표시 */
-ed.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('mark.hl');if(!m)return;const s=getSelection();if(s.rangeCount&&!s.isCollapsed)return;
+ed.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('mark.hl');if(!m||!memoOn)return;const s=getSelection();if(s.rangeCount&&!s.isCollapsed)return;
  if(reading||isStale)openMemo(m.dataset.m);else{const id=m.dataset.m;hot(id,true);setTimeout(()=>{if(activeId!==id)hot(id,false)},1200)}});
 let hovId=null;
-ed.addEventListener('mouseover',e=>{const m=e.target.closest&&e.target.closest('mark.hl'),id=m?m.dataset.m:null;if(id===hovId)return;if(hovId&&hovId!==activeId)hot(hovId,false);hovId=id;if(id)hot(id,true)});
+ed.addEventListener('mouseover',e=>{const m=memoOn&&e.target.closest&&e.target.closest('mark.hl'),id=m?m.dataset.m:null;if(id===hovId)return;if(hovId&&hovId!==activeId)hot(hovId,false);hovId=id;if(id)hot(id,true)});
 ed.addEventListener('mouseleave',()=>{if(hovId&&hovId!==activeId)hot(hovId,false);hovId=null});
 /* 글을 고르면 그 아래에 '메모' 버튼 */
-const msel=$('msel');let sbT=0;
+const msel=$('msel');
 function placeSel(){if(!selR)return msel.classList.add('hide');const rs=selR.getClientRects(),a=rs[rs.length-1]||selR.getBoundingClientRect(),f=rs[0]||a;
  msel.classList.remove('hide');const w=msel.offsetWidth,c=main.getBoundingClientRect();let y=a.bottom+8;if(y+32>innerHeight-8)y=f.top-36;
  if(y<c.top||y>c.bottom)return msel.classList.add('hide');msel.style.left=Math.min(innerWidth-w-8,Math.max(8,a.right-w/2))+'px';msel.style.top=y+'px'}
-document.addEventListener('selectionchange',()=>{if(sbT)return;sbT=requestAnimationFrame(()=>{sbT=0;const s=getSelection();
+/* 끌어서 고르는 중에는 버튼을 숨겨요. 버튼이 마우스 밑에 뜨면 읽기 모드에서 선택이 그 버튼(문서 맨 위) 쪽으로 튀어 위쪽이 반전되던 문제 */
+let dragSel=false,sbW=0;
+ed.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;dragSel=true;msel.classList.add('hide')});   // 터치는 손잡이로 넓히니 아래 '멈춘 뒤에' 규칙만
+addEventListener('pointerup',()=>{if(!dragSel)return;dragSel=false;selUpd()});addEventListener('pointercancel',()=>{dragSel=false});
+function selUpd(){const s=getSelection();
  if(!s.rangeCount||s.isCollapsed||isStale){selR=null;return msel.classList.add('hide')}
  const r=s.getRangeAt(0),c=r.commonAncestorContainer;if(!(c===ed||ed.contains(c))||!r.toString().trim()){selR=null;return msel.classList.add('hide')}
- selR=r.cloneRange();placeSel()})});
+ selR=r.cloneRange();if(!dragSel)placeSel()}
+document.addEventListener('selectionchange',()=>{msel.classList.add('hide');clearTimeout(sbW);sbW=setTimeout(selUpd,250)});   // 휴대폰 손잡이로 넓히는 중에도 멈춘 뒤에만 떠요
 main.addEventListener('scroll',()=>{if(selR)placeSel()},{passive:true});
 msel.addEventListener('pointerdown',e=>e.preventDefault());msel.addEventListener('mousedown',e=>e.preventDefault());
 msel.onclick=()=>addNote(selR);
@@ -525,6 +568,12 @@ addEventListener('appinstalled',()=>{dp=null;$('bin').hidden=true});
 $('bin').onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;return}
  let had=false;try{had=navigator.getInstalledRelatedApps&&(await navigator.getInstalledRelatedApps()).length>0}catch(e){}
  alert((had?'TDTD가 이미 이 기기에 설치돼 있어요.\n':'')+'지금은 바로 설치할 수 없어요.\n이미 깔려 있다면 기존 TDTD를 지우고 이 페이지를 새로고침하면 설치 버튼이 동작해요.\n또는 크롬 주소창 오른쪽의 설치 아이콘(또는 메뉴 ⋮ → "앱 설치")을 눌러도 돼요.')};
+/* 스킨: 기본 / 포스터 (기기마다 따로 기억) */
+const SKINS=[['basic','기본','#ffffff'],['poster','포스터','#f8dcd8']];
+function setSkin(k){const x=SKINS.find(v=>v[0]===k)||SKINS[0];SKINS.forEach(v=>document.body.classList.toggle('sk-'+v[0],v===x));
+ document.querySelector('meta[name=theme-color]').content=x[2];try{localStorage.setItem('tdtd_skin',x[0])}catch(e){}return x}
+try{setSkin(localStorage.getItem('tdtd_skin')||'basic')}catch(e){setSkin('basic')}
+$('bsk').onclick=()=>{const i=SKINS.findIndex(v=>document.body.classList.contains('sk-'+v[0]));say('스킨: '+setSkin(SKINS[(i+1)%SKINS.length][0])[1])};
 $('brl').onclick=async()=>{await flush();dirty=false;location.reload()};
 $('gb1').onclick=pick;$('bd').onclick=async()=>{await flush();pick()};
 $('gb2').onclick=async()=>{try{if(await saved.requestPermission({mode:'readwrite'})==='granted'){dir=saved;await init()}}catch(e){}};
