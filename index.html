@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: 'self'; manifest-src 'self'; worker-src 'self'; connect-src https://rtvvajhsnwkkrmncyfbs.supabase.co">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#ffffff">
-<title>집필기</title>
+<title>TDTD</title>
 <style>
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overscroll-behavior:none}
@@ -37,18 +37,33 @@ header.nw #hc{order:3;flex-basis:100%}
 .hide{display:none!important}
 #area{flex:1;position:relative;overflow:hidden}
 #main{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:none}
-#wrap{min-height:100%;padding:48px 24px;transition:padding .2s}
+#wrap{position:relative;min-height:100%;padding:48px 24px;transition:padding .2s}
 #ed{outline:none;text-align:justify;padding-bottom:50vh;min-height:60vh;word-break:break-word}
 #ed:empty:before{content:"여기에 글을 작성하세요...";color:#9ca3af;pointer-events:none}
 #ed.blank>div:first-child::before{content:"여기에 글을 작성하세요...";color:#9ca3af;pointer-events:none;position:absolute;left:0;top:0}
 #ed div,#ed p{position:relative;margin:0}
 #ed.gap>div,#ed.gap>p{margin-bottom:1em}
 #ed.ind,#ed.ind div,#ed.ind p{text-indent:1em}
-#ed .memo{text-indent:0!important}
-.lk{background:#e5e7eb;padding:2px 6px;border-radius:4px;user-select:text}
-.memo{position:absolute;left:calc(100% + 1.5rem);top:0;width:300px;display:inline-block;background:#f1f3f5;padding:2px 12px;border-radius:4px;font-size:.85rem;line-height:1.4;text-align:left;font-family:system-ui,sans-serif;outline:none;z-index:10;user-select:none;-webkit-user-select:none}
-.memo[contenteditable=true]{user-select:text;-webkit-user-select:text}
-.memo:before{content:"";position:absolute;left:-1rem;top:.8em;width:1rem;height:1px;background:#cbd5e1}
+/* 형광펜·메모 */
+mark.hl{background:#fef08a;color:inherit;padding:0}
+#ed.rd mark.hl{cursor:pointer}
+#ed.narrow mark.hl[data-memo]{text-decoration:underline dotted #ca8a04;text-underline-offset:3px}
+#ml{position:absolute;left:0;top:0;width:0;height:0}
+#mlv{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+#mlv path{fill:none;stroke:#d1d5db;stroke-width:1}
+.mm{position:absolute;background:#f3f4f6;border-left:2px solid #fde047;padding:3px 24px 3px 9px;z-index:10}
+.mm textarea,#mpt{display:block;width:100%;border:0;outline:0;background:none;resize:none;overflow:hidden;padding:0;margin:0;font:.85rem/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color:#374151}
+.mm textarea::placeholder,#mpt::placeholder{color:#9ca3af}
+.mdel{position:absolute;right:2px;top:2px;width:20px;height:20px;padding:0;background:none;color:#9ca3af;display:flex;align-items:center;justify-content:center;opacity:0}
+.mdel:hover{color:#dc2626}.mm:hover .mdel,.mm:focus-within .mdel{opacity:1}
+.mdel svg,#msel svg,#mpd svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#msel{position:fixed;z-index:60;height:28px;padding:0 10px;display:flex;align-items:center;gap:5px;background:#111827;color:#fff;font-size:12px;font-weight:500;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+#mp{position:fixed;inset:0;z-index:9000;background:rgba(17,24,39,.15);display:flex;align-items:flex-end;justify-content:center}
+#mp .sh{width:100%;max-width:560px;background:#fff;border-top:2px solid #fde047;padding:10px 14px 18px;box-shadow:0 -4px 12px rgba(0,0,0,.08)}
+.mph{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#mpq{flex:1;min-width:0;font-size:12px;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mpq b{font-weight:400;background:#fef08a;color:#374151}
+#mpd{width:28px;height:28px;padding:0;background:none;color:#9ca3af;display:flex;align-items:center;justify-content:center}#mpd:hover{color:#dc2626}
+#mpt{font-size:16px;min-height:3em}
 #pomo{position:absolute;left:0;top:0;bottom:0;width:256px;padding:16px 16px 56px;flex-direction:column;justify-content:space-between;z-index:20;pointer-events:none;user-select:none;font-size:12px}
 #pomo button{pointer-events:auto;padding:4px 12px;border-radius:4px;background:#e5e7eb;color:#374151;font-weight:500}
 #pl{color:#6b7280;font-size:10px;display:grid;gap:3px}
@@ -68,7 +83,9 @@ footer{position:fixed;left:0;right:0;bottom:0;display:flex;gap:16px;align-items:
  <button id="gb2" class="tb pri hide" style="padding:10px 20px">이전 폴더 다시 연결</button>
  <button id="gb1" class="tb pri" style="padding:10px 20px">저장 폴더 선택하기</button>
 </div>
-<div id="cm" class="menu"><button id="mlock"></button><button id="mmemo"></button></div>
+<style id="hotcss"></style>
+<button id="msel" class="hide" title="고른 부분에 형광펜을 칠하고 메모를 달아요"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.6 2.4l3 3L7 12H4V9z"/><path d="M2 14.2h6"/></svg>메모</button>
+<div id="mp" class="hide"><div class="sh"><div class="mph"><span id="mpq"></span><button id="mpd" title="형광펜·메모 지우기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5"/></svg></button></div><textarea id="mpt" rows="3" placeholder="메모" spellcheck="false"></textarea></div></div>
 <div id="fm" class="menu"></div>
 <header>
  <div class="g">
@@ -78,7 +95,7 @@ footer{position:fixed;left:0;right:0;bottom:0;display:flex;gap:16px;align-items:
   <button id="bs" class="ib" title="저장"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h8.2l2.8 2.8v8.2h-11z"/><path d="M5 2.5v3.3h5V2.5M4.6 13.5V9.4h6.8v4.1"/></svg></button>
   <button id="be" class="ib txt" title="EPUB 전자책으로 저장 (서식 없이 본문만)"><b>E</b></button>
   <span class="sep"></span>
-  <button id="brd" class="ib tg" title="편집 모드 켜기/끄기 (끄면 읽기 모드 — 자판이 안 떠요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.6 2.4l3 3L5.5 13.5H2.5v-3z"/><path d="M9 4l3 3"/></svg></button>
+  <button id="brd" class="ib tg" title="편집 모드 켜기/끄기 — 끄면 읽기 모드(본문은 잠기고, 글을 골라 형광펜·메모만 달 수 있어요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.6 2.4l3 3L5.5 13.5H2.5v-3z"/><path d="M9 4l3 3"/></svg></button>
   <button id="bpip" class="ib tg" hidden title="글자수만 따로 작은 창으로 (항상 위에 떠 있음)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="3" width="12.4" height="10" rx="1"/><rect x="8.2" y="8.2" width="4.6" height="3.4" fill="currentColor" stroke="none"/></svg></button>
   <button id="bin" class="ib" hidden title="앱 설치"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2v8M4.9 7.3 8 10.4l3.1-3.1M2.8 13.6h10.4"/></svg></button>
   <button id="brl" class="ib" title="새로고침"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 8.2A5.2 5.2 0 1 1 11.6 4.4"/><path d="M12.3 1.9v3h-3"/></svg></button>
@@ -92,33 +109,29 @@ footer{position:fixed;left:0;right:0;bottom:0;display:flex;gap:16px;align-items:
   <button id="bi" class="ib tg" title="들여쓰기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 3.5h7.5M2 7h12M2 10.5h12M2 14h8"/><path d="M2 2.2l2.3 1.3L2 4.8" /></svg></button>
   <button id="bp" class="ib tg" title="문단 간격"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5h12M2 5.5h9M2 10.5h12M2 13.5h9"/></svg></button><span class="sep"></span>
   <button id="bm" class="tb sw" title="여백">여백 중간</button>
-  <button id="bv" class="tb tg on" title="날짜별 글자수 기록">기록</button><span class="sep"></span>
-  <button id="bu" class="ib" title="전체 잠금 해제"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7.3" width="10" height="6.7" rx="1"/><path d="M5.5 7.3V5a2.5 2.5 0 0 1 4.9-.7"/></svg></button>
+  <button id="bv" class="tb tg on" title="날짜별 글자수 기록">기록</button>
  </div>
 </header>
 <div id="stale" class="hide"><span id="stt"></span><button id="sre">다시 불러오기</button><button id="sgo">그래도 이걸로 쓰기</button></div>
 <div id="area">
  <aside id="pomo"><div><button id="pb">초기화</button> <b id="pd" style="margin-left:6px;color:#374151"></b></div><div id="pl"></div></aside>
- <main id="main"><div id="wrap"><div id="ed" contenteditable="true" spellcheck="false"></div></div></main>
+ <main id="main"><div id="wrap"><div id="ed" contenteditable="false" spellcheck="false"></div><svg id="mlv" aria-hidden="true"></svg><div id="ml"></div></div></main>
 </div>
 <footer><span id="st">폴더 미지정</span><span id="cc">오늘 0 (0) / 전체 0 (0)</span></footer>
 <script>
-const $=i=>document.getElementById(i),ed=$('ed'),main=$('main'),wrap=$('wrap'),st=$('st'),cm=$('cm'),tm=$('fm');
+const $=i=>document.getElementById(i),ed=$('ed'),main=$('main'),wrap=$('wrap'),st=$('st'),tm=$('fm');
 const FONTS=[['굴림체',"Gulim,'굴림',sans-serif"],['돋움체',"Dotum,'돋움',sans-serif"],['바탕체',"Batang,'바탕',serif"]],
  FK=['gulim','dodum','batang'],LK=['tight','normal','loose'],LEAD=[1.3,1.6,2],MARG=['없음','좁음','중간','넓음'],MW=[0,1024,768,576],
  AL=[['justify','양쪽','justifyFull'],['left','왼쪽','justifyLeft'],['center','가운데','justifyCenter'],['right','오른쪽','justifyRight']],
  BLK=['DIV','P','H1','H2','H3','H4','H5','H6','LI','UL','OL','BLOCKQUOTE','PRE'];
 let S={font:0,lead:1,indent:0,para:0,margin:2},dir=null,saved=null,name='untitled',dirty=false,saving=false,again=false,saveT=0,lastSave=Date.now(),
- pomoOn=!matchMedia('(max-width:760px),(hover:none) and (pointer:coarse)').matches,editing=null,alignI=0,cur=[],statT=0;
+ pomoOn=!matchMedia('(max-width:760px),(hover:none) and (pointer:coarse)').matches,alignI=0,statT=0;
 
 /* ---------- 공통 ---------- */
 const say=m=>{st.textContent=m;clearTimeout(statT);statT=setTimeout(()=>st.textContent=dir?'자동저장 켜짐':'폴더 미지정',2500)};
 const safe=n=>(n||'').replace(/\.(md|txt)$/i,'').replace(/[\\/:*?"<>|]/g,'_').trim()||'untitled';
 const blockOf=n=>{if(!n)return null;let b=n.nodeType===3?n.parentElement:n;while(b&&b.parentElement!==ed&&b!==ed)b=b.parentElement;return b&&b!==ed&&ed.contains(b)?b:null};
-const inMemo=n=>{n=n&&(n.nodeType===3?n.parentElement:n);return n&&n.closest?n.closest('.memo'):null};
-const selMemo=()=>{const s=getSelection();return s.rangeCount?inMemo(s.anchorNode):null};
-const locked=b=>b.classList.contains('lk');
-/* 메모 제외 텍스트 (글자수·복사·내보내기 공용) */
+/* 본문 텍스트 (글자수·복사·내보내기 공용 — 메모는 data-memo 속성에 있어서 안 섞여요) */
 function txt(n){let s='';for(const c of n.childNodes){if(c.nodeType===3)s+=c.nodeValue;else if(c.nodeType===1&&!c.classList.contains('memo')){if(c.tagName==='BR')s+='\n';else{s+=txt(c);if(BLK.includes(c.tagName)&&s&&!s.endsWith('\n'))s+='\n'}}}return s}
 const plain=n=>txt(n).replace(/\n{3,}/g,'\n\n').trim();
 
@@ -136,43 +149,44 @@ async function headTag(f){try{const x=await(await(await dir.getFileHandle(f)).ge
 async function has(f){try{await dir.getFileHandle(f);return true}catch(e){return false}}
 
 /* ---------- 불러오기 보안: 허용된 태그/속성만 남김 ---------- */
+/* 예전 파일: 문단 메모(span.memo)는 그 문단의 맨 앞 어절에 형광펜으로 옮겨 붙여요. 문단 잠금(.lk)은 없앴어요 */
+const memoTxt=n=>{let s='';for(const c of n.childNodes){if(c.nodeType===3)s+=c.nodeValue;else if(c.nodeType===1){if(c.tagName==='BR')s+='\n';else{s+=memoTxt(c);if(BLK.includes(c.tagName)&&!s.endsWith('\n'))s+='\n'}}}return s};
+function firstWord(b,v){const tw=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let n;
+ while(n=tw.nextNode()){const m=/\S+/.exec(n.nodeValue);if(!m)continue;let t=n;if(m.index+m[0].length<t.length)t.splitText(m.index+m[0].length);if(m.index)t=t.splitText(m.index);
+  const k=document.createElement('mark');k.className='hl';k.dataset.m=newId();k.setAttribute('data-memo',v);t.before(k);k.append(t);return true}return false}
 function clean(html){
- const d=new DOMParser().parseFromString(html,'text/html'),out=document.createElement('div');
+ const d=new DOMParser().parseFromString(html,'text/html'),out=document.createElement('div'),old=[];
  (function walk(src,dst){for(const n of src.childNodes){
   if(n.nodeType===3){dst.append(n.nodeValue);continue}
   if(n.nodeType!==1)continue;
   const t=n.tagName;if(t==='SCRIPT'||t==='STYLE'||t==='IFRAME'||t==='OBJECT'||t==='EMBED')continue;
+  if(n.classList.contains('para-memo')||n.classList.contains('memo')){const v=memoTxt(n).trim();if(v)old.push([dst,v]);continue}
+  if(t==='MARK'){const e=document.createElement('mark');e.className='hl';e.dataset.m=(n.getAttribute('data-m')||'').replace(/[^a-z0-9]/gi,'').slice(0,16)||newId();
+   const v=n.getAttribute('data-memo');if(v&&v.trim())e.setAttribute('data-memo',v);walk(n,e);dst.append(e);continue}
   if(!['DIV','P','BR','SPAN','B','I','U','STRONG','EM'].includes(t)&&!BLK.includes(t)){walk(n,dst);continue}
   const e=document.createElement(BLK.includes(t)&&t!=='DIV'&&t!=='P'?'DIV':t.toLowerCase());
-  const m=n.classList.contains('para-memo')||n.classList.contains('memo');
-  if(m){e.className='memo';e.setAttribute('contenteditable','false')}
-  else if(n.classList.contains('locked-paragraph')||n.classList.contains('lk')){e.className='lk';e.setAttribute('contenteditable','false')}
-  else if(n.classList.contains('has-memo'))e.className='has-memo';
-  const a=/text-align:\s*(left|right|center|justify)/.exec(n.getAttribute('style')||'');if(a&&!m)e.style.textAlign=a[1];
+  const a=/text-align:\s*(left|right|center|justify)/.exec(n.getAttribute('style')||'');if(a)e.style.textAlign=a[1];
   if(t!=='BR')walk(n,e);dst.append(e)}})(d.body,out);
+ if(old.length){const per=new Map();old.forEach(([h,v])=>per.set(h,per.has(h)?per.get(h)+'\n'+v:v));
+  const bl=[...out.children];
+  per.forEach((v,h)=>{let tg=h;while(tg&&tg!==out&&tg.parentNode!==out)tg=tg.parentNode;
+   const i=Math.max(0,bl.indexOf(tg)),order=[...bl.slice(i),...bl.slice(0,i).reverse()];   // 그 문단이 비어 있으면 다음(없으면 앞) 문단 첫 어절에
+   for(const b of order)if(firstWord(b,v))break})}
  return out}
-function load(html){ed.replaceChildren(...clean(html).childNodes);editing=null;ensure();seed();refresh(true)}
+function load(html){mpClose();activeId=null;boxes.forEach(b=>b.el.remove());boxes.clear();ed.replaceChildren(...clean(html).childNodes);ensure();seed();refresh(true)}
 
 /* ---------- 레이아웃 ---------- */
 function layout(){
  const W=main.clientWidth;if(!W)return;
- const pn=pomoOn?256:0,mn=ed.querySelector('.memo')?340:0;let l,r;
+ const pn=pomoOn?256:0;narrow=W-Math.max(24,pn)-340<420;   // 오른쪽 메모 칸(340)을 두고도 본문이 420 넘게 남아야 여백 메모, 아니면 누르면 뜨는 창
+ const mn=!narrow&&ed.querySelector('mark.hl')?340:0;ed.classList.toggle('narrow',narrow);let l,r;
  if(!S.margin){l=Math.max(24,pn);r=Math.max(24,mn)}
  else{const side=Math.max(24,pn,mn);let w=Math.min(MW[S.margin],W-2*side);w=Math.max(w,Math.min(320,W-48));l=r=Math.max(24,(W-w)/2)}
  wrap.style.paddingLeft=l+'px';wrap.style.paddingRight=r+'px'}
-new ResizeObserver(layout).observe(main);
+new ResizeObserver(()=>{layout();relayout()}).observe(main);new ResizeObserver(relayout).observe(ed);
 /* 위 줄 가운데 글자수: 자리가 모자라면(버튼 묶음이 밀려 내려가면) 맨 아래 줄 가운데로 */
 const hdr=document.querySelector('header'),fitHc=()=>{hdr.classList.remove('nw');const g=hdr.querySelectorAll('.g');if(g[1].offsetTop>g[0].offsetTop+4)hdr.classList.add('nw')};
 new ResizeObserver(fitHc).observe(hdr);
-function syncMemos(){
- ed.querySelectorAll('.has-memo').forEach(b=>{if(!b.querySelector(':scope>.memo')){b.classList.remove('has-memo');b.style.minHeight=''}});
- ed.querySelectorAll('.memo').forEach(m=>{const b=m.parentElement;if(!b||b===ed)return;
-  const f=b.querySelector(':scope>.memo');
-  if(f&&f!==m){if(f.textContent.trim()&&m.textContent.trim())f.append(document.createElement('br'));f.append(...m.childNodes);if(m===editing)editing=f;m.remove();return}   // 문단이 합쳐져 메모가 둘이 되면 줄바꿈으로 병합
-  const ns=m.nextSibling;if(ns&&!(ns.classList&&ns.classList.contains('memo'))&&m!==editing)b.appendChild(m);   // 메모 뒤에 글이 붙으면 메모를 다시 맨 뒤로
-  b.classList.add('has-memo');
-  const mb=parseFloat(getComputedStyle(b).marginBottom)||0;b.style.minHeight=Math.max(0,Math.ceil(m.offsetHeight-mb))+'px'});
- ed.querySelectorAll('.memo').forEach(m=>{if(m!==editing)m.setAttribute('contenteditable','false')})}
 /* 글자수 기록: 파일마다 '초기화'를 누른 때부터 셈(자정에 저절로 바뀌지 않음).
    초기화하면 그동안 쓴 양을 '시작한 날짜' 기록으로 저장 → 원고 폴더 daily_counts.json(+이 브라우저에도 사본)
    DC = { 파일명: { cur:{t:시작 시각(ms), ws:그때 공포, wos:그때 공미포}, days:[{d:'YYYY-MM-DD', ws:쓴 공포, wos:쓴 공미포}] } } */
@@ -193,8 +207,8 @@ function showDC(f,ws,wos){const N=v=>v.toLocaleString(),c=f.cur,s=new Date(c.t),
  const row=(cl,a,b)=>{const d=document.createElement('div');d.className='pe '+cl;[a,b].forEach(x=>{const e=document.createElement('span');e.textContent=x;d.append(e)});return d};
  const el=[row('ph','지금',`${N(ws-c.ws)} (${N(wos-c.wos)})`),...f.days.slice(-10).reverse().map(x=>row('pd',md(x.d),`${N(x.ws)} (${N(x.wos)})`))];
  $('pl').replaceChildren(...el)}
-let rT=0;function refresh(now){clearTimeout(rT);const f=()=>{syncMemos();const t=txt(ed).trim(),ws=t.length,wos=t.replace(/\s/g,'').length,f=dcOf(ws,wos),b=f.cur,N=v=>v.toLocaleString();
- ed.classList.toggle('blank',!t);$('cc').textContent=`오늘 ${N(ws-b.ws)} (${N(wos-b.wos)}) / 전체 ${N(ws)} (${N(wos)})`;$('hct').textContent=N(ws-b.ws);$('hca').textContent=N(ws);pipUpd(ws,wos,b);showDC(f,ws,wos);layout()};now?f():rT=setTimeout(f,200)}
+let rT=0;function refresh(now){clearTimeout(rT);const f=()=>{tidyMarks();const t=txt(ed).trim(),ws=t.length,wos=t.replace(/\s/g,'').length,f=dcOf(ws,wos),b=f.cur,N=v=>v.toLocaleString();
+ ed.classList.toggle('blank',!t);$('cc').textContent=`오늘 ${N(ws-b.ws)} (${N(wos-b.wos)}) / 전체 ${N(ws)} (${N(wos)})`;$('hct').textContent=N(ws-b.ws);$('hca').textContent=N(ws);pipUpd(ws,wos,b);showDC(f,ws,wos);layout();layoutMemos()};now?f():rT=setTimeout(f,200)}
 function keepVisible(){
  const s=getSelection();if(!s.rangeCount)return;let b=s.getRangeAt(0).getBoundingClientRect();
  if(!b.height){const k=blockOf(s.anchorNode);if(!k)return;b=k.getBoundingClientRect()}
@@ -202,11 +216,12 @@ function keepVisible(){
  if(b.bottom>c.bottom-150)main.scrollTop+=b.bottom-(c.bottom-150);else if(b.top<c.top+20)main.scrollTop-=c.top+20-b.top}
 
 /* ---------- UI/설정 ---------- */
-/* 휴대폰: 기본 여백 없음·기록 끔·읽기 모드(두 번 두드리면 편집) / 글씨 크기는 기기마다 따로(가운데 = 지금 크기, 2씩) */
+/* 켤 때는 PC·휴대폰 모두 읽기 모드(본문 잠금 — 형광펜·메모만). 편집 버튼으로 편집, 휴대폰은 두 번 두드려도 편집
+   휴대폰: 기본 여백 없음·기록 끔 / 글씨 크기는 기기마다 따로(가운데 = 지금 크기, 2씩) */
 const MOB=matchMedia('(max-width:760px),(hover:none) and (pointer:coarse)').matches,ZB=MOB?18:13,ZO=[-4,-2,0,2,4];
-let zI=2,pcMargin=2,reading=MOB;try{const z=localStorage.getItem('tdtd_size');if(z!==null&&+z>=0&&+z<5)zI=+z}catch(e){}
+let zI=2,pcMargin=2,reading=true;try{const z=localStorage.getItem('tdtd_size');if(z!==null&&+z>=0&&+z<5)zI=+z}catch(e){}
 if(MOB)S.margin=0;
-function setEditable(){ed.setAttribute('contenteditable',!isStale&&!reading?'true':'false');ed.classList.toggle('stale',isStale);$('brd').classList.toggle('on',!reading)}
+function setEditable(){ed.setAttribute('contenteditable',!isStale&&!reading?'true':'false');ed.classList.toggle('stale',isStale);ed.classList.toggle('rd',reading||isStale);$('brd').classList.toggle('on',!reading);$('mpt').readOnly=isStale;boxes.forEach(b=>b.ta.readOnly=isStale)}
 /* 편집/읽기 바꾸기 버튼: 읽기로 바꾸면 저장하고 자판을 내려요 */
 $('brd').onclick=()=>{if(reading){reading=false;setEditable();ed.focus()}else{reading=true;setEditable();ed.blur();getSelection().removeAllRanges();if(dirty)save()}};
 $('bz').onclick=()=>{zI=(zI+1)%5;try{localStorage.setItem('tdtd_size',zI)}catch(e){}ui()};
@@ -215,7 +230,7 @@ function ui(){
  ed.style.fontFamily=FONTS[S.font][1];ed.style.lineHeight=LEAD[S.lead];ed.classList.toggle('ind',!!S.indent);ed.classList.toggle('gap',!!S.para);
  $('bf').textContent=FONTS[S.font][0];$('bl').textContent=LEAD[S.lead].toFixed(1);$('bm').textContent='여백 '+MARG[S.margin];
  $('bi').classList.toggle('on',!!S.indent);$('bp').classList.toggle('on',!!S.para);$('bv').classList.toggle('on',pomoOn);
- $('pomo').style.display=pomoOn?'flex':'none';layout();syncMemos()}
+ $('pomo').style.display=pomoOn?'flex':'none';layout();relayout()}
 async function persist(){
  const o={font:FK[S.font],indent:!!S.indent,leading:LK[S.lead],para:!!S.para,margin:MOB?pcMargin:S.margin};   // 휴대폰의 여백은 PC 설정에 안 씀
  try{localStorage.setItem('tdtd_app_settings',JSON.stringify(o))}catch(e){}
@@ -283,22 +298,7 @@ function input(){
  ed.classList.toggle('blank',!ed.textContent.trim());dirty=true;st.textContent='저장 중...';refresh();requestAnimationFrame(keepVisible);
  clearTimeout(saveT);saveT=setTimeout(()=>{draft();save()},1000);
  if(Date.now()-lastSave>15000){draft();save()}}
-/* 문단 병합/삭제 시 메모 유실 방지: 지우기 전에 관련 문단의 메모를 떼어 두었다가, 합쳐진 문단에 다시 붙임(메모가 둘이면 syncMemos가 줄바꿈으로 병합) */
-let stash=null;
-ed.addEventListener('beforeinput',e=>{
- if(!e.inputType.startsWith('delete')||e.isComposing||selMemo())return;
- const s=getSelection();if(!s.rangeCount)return;const r=s.getRangeAt(0),a=blockOf(r.startContainer),z=blockOf(r.endContainer);let bs=[];
- if(r.collapsed){if(!a)return;const q=document.createRange();q.selectNodeContents(a);
-  if(e.inputType.includes('Backward')){q.setEnd(r.startContainer,r.startOffset);if(!q.toString())bs=[a.previousElementSibling,a]}
-  else{q.setStart(r.startContainer,r.startOffset);const m=a.querySelector(':scope>.memo');if(q.toString()===(m?m.textContent:''))bs=[a,a.nextElementSibling]}}
- else if(a&&z&&a!==z)bs=[a,z];
- const ms=bs.filter(Boolean).map(b=>b.querySelector(':scope>.memo')).filter(m=>m&&m!==editing);
- if(ms.length){ms.forEach(m=>m.remove());stash=ms}});
 ed.addEventListener('input',e=>{
- if(stash){const b=blockOf(getSelection().anchorNode)||ed.firstElementChild;if(b)b.append(...stash);stash=null;refresh(true)}
- if(e.inputType==='insertParagraph'&&!selMemo()){   // 엔터로 문단이 쪼개지면 메모는 앞쪽 문단에 남김
-  const b=blockOf(getSelection().anchorNode),pv=b&&b.previousElementSibling,m=b&&b.querySelector(':scope>.memo');
-  if(m&&pv&&BLK.includes(pv.tagName)&&!pv.querySelector(':scope>.memo')&&m!==editing){pv.appendChild(m);refresh(true)}}
  if(e.data==='.'&&!e.isComposing){const s=getSelection(),n=s.anchorNode,o=s.anchorOffset;   // ... → …
   if(s.isCollapsed&&n&&n.nodeType===3&&o>=3&&n.nodeValue.slice(o-3,o)==='...'){const r=document.createRange();r.setStart(n,o-3);r.setEnd(n,o);s.removeAllRanges();s.addRange(r);document.execCommand('insertText',false,'…')}}
  if(!e.isComposing){ensure();seed()}   // 한글 조합 중에 DOM을 옮기면 조합이 끊겨 첫 글자 자리에서 계속 덮어써져요 → 조합이 끝난 뒤에 감싸요
@@ -309,7 +309,7 @@ ed.addEventListener('beforeinput',e=>{
  if(e.inputType!=='insertText'||e.isComposing||(e.data!=='"'&&e.data!=="'"))return;
  const s=getSelection();if(!s.rangeCount)return;e.preventDefault();
  const r=s.getRangeAt(0).cloneRange();let pv='';
- try{r.collapse(true);r.setStart(selMemo()||blockOf(s.anchorNode)||ed,0);pv=r.toString().slice(-1)}catch(x){}
+ try{r.collapse(true);r.setStart(blockOf(s.anchorNode)||ed,0);pv=r.toString().slice(-1)}catch(x){}
  const dq=e.data==='"',open=!pv||/[\s(\[{<\u2014\u2013\u00a0]/.test(pv)||(pv==='“'&&!dq)||(pv==='‘'&&dq);   // 바로 앞이 같은 종류 여는 따옴표면 닫는 따옴표(“” 한꺼번에 치기), 다른 종류면 여는 따옴표(“‘ 겹치기)
  document.execCommand('insertText',false,e.data==='"'?(open?'“':'”'):(open?'‘':'’'))});
 addEventListener('pagehide',()=>{if(dirty)draft()});
@@ -326,7 +326,7 @@ function setName(n){name=n;$('ttn').textContent=n;$('ti').value=n}
 tm.addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b){e.stopPropagation();tm.style.display='none';openFile(b.dataset.f)}});
 async function openFile(v){if(!v||!dir)return;await flush();
  if(v==='+'){const have=new Set(FILES);let n='untitled',i=2;while(have.has(n+'.md'))n='untitled-'+i++;
-  setName(n);wkTag=newTag();ed.replaceChildren();seed();refresh(true);unstale();lastHash=null;dirty=true;await save();return list()}
+  setName(n);wkTag=newTag();load('');unstale();lastHash=null;reading=false;setEditable();ed.focus();dirty=true;await save();return list()}
  const t=await get(v);if(t===null){return say('파일 읽기 실패')}setName(v.slice(0,-3));load(takeTag(t));try{localStorage.setItem('tdtd_last_file',v)}catch(x){}
  dirty=false;ed.focus();checkOpen(t)}
 /* 파일명 변경: 새 이름으로 저장 후 이전 파일 삭제 (같은 이름이 있으면 중단) */
@@ -367,17 +367,10 @@ $('be').onclick=async()=>{const f=name+'.epub',b=epubBlob(name,plain(ed));
  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 
 /* ---------- 입력/복사/붙여넣기 ---------- */
-ed.addEventListener('keydown',e=>{
- const m=selMemo();
- if(m&&e.key==='Enter'&&!e.isComposing){e.preventDefault();document.execCommand('insertLineBreak')}   // 메모 안 줄바꿈(문단 분할 방지)
- else if(m&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'){e.preventDefault();const r=document.createRange();r.selectNodeContents(m);const s=getSelection();s.removeAllRanges();s.addRange(r)}});
-ed.addEventListener('paste',e=>{e.preventDefault();let t=e.clipboardData.getData('text/plain')||'';if(selMemo())t=t.replace(/\r?\n/g,' ');document.execCommand('insertText',false,t.replace(/\r/g,''))});
+ed.addEventListener('paste',e=>{e.preventDefault();const t=e.clipboardData.getData('text/plain')||'';document.execCommand('insertText',false,t.replace(/\r/g,''))});
 ed.addEventListener('copy',e=>{const s=getSelection();if(s.isCollapsed)return;e.preventDefault();const d=document.createElement('div');d.appendChild(s.getRangeAt(0).cloneContents());e.clipboardData.setData('text/plain',plain(d))});
-ed.addEventListener('mousedown',e=>setEditing(e.target.closest&&e.target.closest('.memo')));
-ed.addEventListener('focusout',e=>{const m=inMemo(e.target);if(m&&m===editing&&!(e.relatedTarget&&m.contains(e.relatedTarget)))setEditing(null)});
-function setEditing(m){if(editing&&editing!==m)editing.setAttribute('contenteditable','false');editing=m;if(m)m.setAttribute('contenteditable','true')}
 
-/* ---------- 문단 잠금 / 메모 (우클릭) ---------- */
+/* ---------- 문단 다루기 ---------- */
 function ensure(){ // 에디터 직속 맨 텍스트를 <div>로 감싸 문단 단위로 다룸
  if(![...ed.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim()))return;
  const s=getSelection(),r=s.rangeCount?s.getRangeAt(0):null,sv=r&&[r.startContainer,r.startOffset,r.endContainer,r.endOffset];let run=[];
@@ -393,30 +386,95 @@ function seed(){
 }
 ed.addEventListener('focus',()=>seed());
 seed();ed.classList.toggle('blank',!ed.textContent.trim());
-function selBlocks(){
- const s=getSelection();if(!s.rangeCount||s.isCollapsed)return[];const r=s.getRangeAt(0);if(!ed.contains(r.commonAncestorContainer))return[];
- const a=[...ed.children].filter(b=>BLK.includes(b.tagName)&&r.intersectsNode(b));
- if(a.length>1){const l=a[a.length-1],p=document.createRange();p.setStart(l,0);p.setEnd(r.endContainer,r.endOffset);if(l.contains(r.endContainer)&&!p.toString())a.pop()}
- return a}
-ed.addEventListener('contextmenu',e=>{
- if(e.target.closest&&e.target.closest('.memo')){cm.style.display='none';return}
- ensure();let b=selBlocks();const multi=b.length>1;
- if(!multi){const k=blockOf(e.target);if(!k){cm.style.display='none';return}b=[k]}
- e.preventDefault();cur=b;
- $('mlock').textContent=b.every(locked)?'🔓 잠금 해제':'🔒 문단 잠금';
- $('mmemo').style.display=multi?'none':'block';   // 메모는 문단 단위 → 여러 문단이면 숨김
- if(!multi)$('mmemo').textContent=b[0].querySelector(':scope>.memo')?'🗑️ 메모 삭제':'📝 메모 추가';
- cm.style.display='block';cm.style.left=e.pageX+'px';cm.style.top=e.pageY+'px'});
-addEventListener('click',()=>{cm.style.display='none';tm.style.display='none'});
-$('mlock').onclick=()=>{const un=cur.every(locked);
- cur.forEach(b=>{if(un){b.removeAttribute('contenteditable');b.classList.remove('lk')}else{b.setAttribute('contenteditable','false');b.classList.add('lk')}});
- if(cur.length>1)getSelection().removeAllRanges();cur=[];refresh();input()};
-$('mmemo').onclick=()=>{const b=cur[0];cur=[];if(!b)return;const old=b.querySelector(':scope>.memo');
- if(old){old.remove();refresh(true);return input()}
- const m=document.createElement('span');m.className='memo';m.setAttribute('spellcheck','false');b.appendChild(m);setEditing(m);refresh(true);
- m.focus();const r=document.createRange();r.selectNodeContents(m);r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);input()};
-$('bu').onclick=()=>{const a=[...ed.querySelectorAll('.lk')];if(!a.length)return say('잠긴 문단이 없습니다');
- a.forEach(b=>{b.removeAttribute('contenteditable');b.classList.remove('lk')});refresh();input();say('모든 문단 잠금 해제')};
+addEventListener('click',()=>{tm.style.display='none'});
+
+/* ---------- 형광펜·메모 (2026-12-04 개편: 문단 잠금·문단 메모 → 읽기 모드 + 영역 메모) ----------
+   본문에서 고른 부분을 <mark class="hl" data-m="번호" data-memo="메모">로 칠해요. 여러 문단에 걸치면 같은 번호로 조각이 나뉘고, 메모 글은 첫 조각에만 담아요.
+   메모 상자는 본문 오른쪽 여백(#ml)에서 자기 줄 높이를 찾아가고, 앞 메모와 겹치면 그 아래로 밀려나요.
+   연결선(#mlv)은 본문 바깥 틈에서만 꺾여 이어져서 본문을 가리지 않아요. 아래로 밀린 메모일수록 꺾이는 세로선이 본문 쪽으로 붙어서 선끼리 안 엇갈려요.
+   화면이 좁으면(휴대폰) 여백 메모 대신 형광펜을 누르면 아래에서 메모 창이 열려요. */
+let narrow=false,activeId=null,selR=null,mpId=null;const boxes=new Map(),hotS=new Set(),mlv=$('mlv'),ml=$('ml');
+const newId=()=>Math.random().toString(36).slice(2,10);
+const segs=id=>[...ed.querySelectorAll('mark.hl[data-m="'+id+'"]')];
+function groups(){const g=new Map();ed.querySelectorAll('mark.hl').forEach(m=>{if(!m.dataset.m)m.dataset.m=newId();const k=m.dataset.m;if(!g.has(k))g.set(k,[]);g.get(k).push(m)});return g}
+const memoOf=id=>{for(const m of segs(id)){const v=m.getAttribute('data-memo');if(v)return v}return''};
+function setMemo(id,v){segs(id).forEach((m,i)=>{if(i===0&&v.trim())m.setAttribute('data-memo',v);else m.removeAttribute('data-memo')})}
+/* 편집하다 형광펜 글자를 다 지우면 빈 조각은 치우고, 메모는 남은 첫 조각으로 (엔터로 쪼개진 조각도 메모는 첫 조각에만) */
+function tidyMarks(){const keep=new Map();ed.querySelectorAll('mark.hl').forEach(m=>{const v=m.getAttribute('data-memo');if(v&&!keep.has(m.dataset.m))keep.set(m.dataset.m,v);if(!m.textContent)m.remove()});
+ groups().forEach((s,id)=>s.forEach((m,i)=>{const v=keep.get(id);if(i===0&&v){if(m.getAttribute('data-memo')!==v)m.setAttribute('data-memo',v)}else if(m.hasAttribute('data-memo'))m.removeAttribute('data-memo')}))}
+function hot(id,on){if(!id)return;on?hotS.add(id):hotS.delete(id);const q=[...hotS];
+ $('hotcss').textContent=q.length?q.map(i=>`mark.hl[data-m="${i}"]`).join(',')+'{background:#fde047}'+q.map(i=>`#mlv path[data-m="${i}"]`).join(',')+'{stroke:#eab308}'+q.map(i=>`.mm[data-m="${i}"]`).join(',')+'{background:#fefce8;border-left-color:#eab308}':''}
+function wrapRange(r,id){
+ if(!ed.contains(r.startContainer))r.setStart(ed,0);if(!ed.contains(r.endContainer))r.setEnd(ed,ed.childNodes.length);
+ let root=r.commonAncestorContainer;if(root.nodeType===3)root=root.parentNode;if(root!==ed&&!ed.contains(root))return[];
+ const L=[],tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+ while(n=tw.nextNode()){if(!r.intersectsNode(n))continue;const a=n===r.startContainer?r.startOffset:0,b=n===r.endContainer?r.endOffset:n.length;
+  if(a>=b||(n.parentNode===ed&&!n.nodeValue.slice(a,b).trim()))continue;L.push([n,a,b])}
+ const ms=[];for(const[n0,a,b]of L){let t=n0;if(b<t.length)t.splitText(b);if(a>0)t=t.splitText(a);
+  const m=document.createElement('mark');m.className='hl';m.dataset.m=id;t.before(m);m.append(t);ms.push(m)}
+ return ms}
+function fit(ta){ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'}
+function memoDirty(){dirty=true;st.textContent='저장 중...';clearTimeout(saveT);saveT=setTimeout(()=>{draft();save()},1000)}
+const TRASH='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5"/></svg>';
+function makeBox(id){const el=document.createElement('div'),ta=document.createElement('textarea'),del=document.createElement('button');
+ el.className='mm';el.dataset.m=id;ta.rows=1;ta.spellcheck=false;ta.placeholder='메모';ta.readOnly=isStale;del.className='mdel';del.title='형광펜·메모 지우기';del.innerHTML=TRASH;
+ el.append(ta,del);ml.append(el);const b={el,ta};
+ ta.addEventListener('input',()=>{setMemo(id,ta.value);fit(ta);memoDirty();relayout()});
+ ta.addEventListener('focus',()=>{activeId=id;hot(id,true)});
+ ta.addEventListener('blur',()=>{hot(id,false);if(activeId===id)activeId=null;setTimeout(relayout,0)});   // 빈 메모는 닫히면 사라지고 형광펜만 남아요
+ ta.addEventListener('keydown',e=>{if(e.key==='Escape')ta.blur()});
+ el.addEventListener('mouseenter',()=>hot(id,true));el.addEventListener('mouseleave',()=>{if(document.activeElement!==ta)hot(id,false)});
+ del.onmousedown=e=>e.preventDefault();del.onclick=()=>removeNote(id);
+ return b}
+let lmT=0;function relayout(){if(lmT)return;lmT=requestAnimationFrame(()=>{lmT=0;layoutMemos()})}
+function layoutMemos(){
+ const g=groups(),want=narrow?[]:[...g.keys()].filter(id=>id===activeId||g.get(id).some(m=>m.getAttribute('data-memo')));
+ for(const[id,b]of boxes)if(!want.includes(id)&&document.activeElement!==b.ta){b.el.remove();boxes.delete(id)}
+ if(!want.length){mlv.innerHTML='';return}
+ const wr=wrap.getBoundingClientRect(),er=ed.getBoundingClientRect(),sx=er.right-wr.left+6,mx=er.right-wr.left+32,mw=Math.max(160,Math.min(300,wr.width-mx-16));
+ const it=want.filter(id=>g.has(id)).map(id=>{const m=g.get(id)[0],rc=m.getClientRects()[0]||m.getBoundingClientRect();return{id,t:rc.top-wr.top,h:rc.height||16,x:rc.left}}).sort((a,b)=>a.t-b.t||a.x-b.x);
+ let bottom=-1e9,k=0,P='';
+ for(const o of it){let b=boxes.get(o.id);if(!b){b=makeBox(o.id);boxes.set(o.id,b)}
+  if(document.activeElement!==b.ta)b.ta.value=memoOf(o.id);
+  b.el.style.left=mx+'px';b.el.style.width=mw+'px';fit(b.ta);
+  const nat=o.t-3,y=Math.max(nat,bottom+8),pushed=y>nat+.5,ay=Math.round(o.t+o.h/2)+.5;b.el.style.top=y+'px';bottom=y+b.el.offsetHeight;
+  if(!pushed){k=0;P+=`<path data-m="${o.id}" d="M${sx} ${ay}H${mx}"/>`}
+  else{k++;const vx=Math.round(Math.max(sx+4,mx-6-5*(k-1)))+.5,by=Math.round(y+12)+.5;P+=`<path data-m="${o.id}" d="M${sx} ${ay}H${vx}V${by}H${mx}"/>`}}
+ mlv.setAttribute('width',wr.width);mlv.setAttribute('height',Math.max(wrap.scrollHeight,bottom+48));mlv.innerHTML=P}
+function openMemo(id){if(narrow)return mpOpen(id);activeId=id;layoutMemos();const b=boxes.get(id);if(!b)return;
+ const r=b.el.getBoundingClientRect(),c=main.getBoundingClientRect();if(r.bottom>c.bottom-40||r.top<c.top)main.scrollTop+=r.top-c.top-c.height/3;
+ b.ta.focus({preventScroll:true});const n=b.ta.value.length;b.ta.setSelectionRange(n,n)}
+function addNote(r){if(!r)return;if(isStale)return say('최신본이 아니어서 메모를 달 수 없어요');const id=newId(),ms=wrapRange(r,id);
+ $('msel').classList.add('hide');selR=null;getSelection().removeAllRanges();if(!ms.length)return;
+ memoDirty();refresh(true);openMemo(id)}
+function removeNote(id){if(isStale)return;segs(id).forEach(m=>{const p=m.parentNode;m.replaceWith(...m.childNodes);p.normalize()});
+ const b=boxes.get(id);if(b){b.el.remove();boxes.delete(id)}hot(id,false);if(activeId===id)activeId=null;if(mpId===id)mpClose();memoDirty();refresh(true)}
+/* 좁은 화면: 아래 메모 창 (바깥을 누르면 닫혀요) */
+function mpOpen(id){mpId=id;activeId=id;hot(id,true);const t=segs(id).map(m=>m.textContent).join(' ').replace(/\s+/g,' ').trim(),q=$('mpq'),bq=document.createElement('b');
+ bq.textContent=t.length>40?t.slice(0,40)+'…':t;q.replaceChildren(bq);$('mpt').value=memoOf(id);$('mp').classList.remove('hide');
+ const ta=$('mpt');ta.style.height='auto';ta.style.height=Math.max(ta.scrollHeight,60)+'px';ta.focus({preventScroll:true})}
+function mpClose(){if(!mpId)return;$('mp').classList.add('hide');hot(mpId,false);if(activeId===mpId)activeId=null;mpId=null;$('mpt').blur();relayout()}
+$('mpt').addEventListener('input',()=>{const ta=$('mpt');if(!mpId)return;setMemo(mpId,ta.value);ta.style.height='auto';ta.style.height=Math.max(ta.scrollHeight,60)+'px';memoDirty();refresh()});
+$('mp').addEventListener('click',e=>{if(e.target===$('mp'))mpClose()});
+$('mpd').onclick=()=>{if(mpId)removeNote(mpId)};
+/* 형광펜 누르기: 읽기 모드에선 그 메모 열기, 편집 모드에선 짝 메모만 잠깐 표시 */
+ed.addEventListener('click',e=>{const m=e.target.closest&&e.target.closest('mark.hl');if(!m)return;const s=getSelection();if(s.rangeCount&&!s.isCollapsed)return;
+ if(reading||isStale)openMemo(m.dataset.m);else{const id=m.dataset.m;hot(id,true);setTimeout(()=>{if(activeId!==id)hot(id,false)},1200)}});
+let hovId=null;
+ed.addEventListener('mouseover',e=>{const m=e.target.closest&&e.target.closest('mark.hl'),id=m?m.dataset.m:null;if(id===hovId)return;if(hovId&&hovId!==activeId)hot(hovId,false);hovId=id;if(id)hot(id,true)});
+ed.addEventListener('mouseleave',()=>{if(hovId&&hovId!==activeId)hot(hovId,false);hovId=null});
+/* 글을 고르면 그 아래에 '메모' 버튼 */
+const msel=$('msel');let sbT=0;
+function placeSel(){if(!selR)return msel.classList.add('hide');const rs=selR.getClientRects(),a=rs[rs.length-1]||selR.getBoundingClientRect(),f=rs[0]||a;
+ msel.classList.remove('hide');const w=msel.offsetWidth,c=main.getBoundingClientRect();let y=a.bottom+8;if(y+32>innerHeight-8)y=f.top-36;
+ if(y<c.top||y>c.bottom)return msel.classList.add('hide');msel.style.left=Math.min(innerWidth-w-8,Math.max(8,a.right-w/2))+'px';msel.style.top=y+'px'}
+document.addEventListener('selectionchange',()=>{if(sbT)return;sbT=requestAnimationFrame(()=>{sbT=0;const s=getSelection();
+ if(!s.rangeCount||s.isCollapsed||isStale){selR=null;return msel.classList.add('hide')}
+ const r=s.getRangeAt(0),c=r.commonAncestorContainer;if(!(c===ed||ed.contains(c))||!r.toString().trim()){selR=null;return msel.classList.add('hide')}
+ selR=r.cloneRange();placeSel()})});
+main.addEventListener('scroll',()=>{if(selR)placeSel()},{passive:true});
+msel.addEventListener('pointerdown',e=>e.preventDefault());msel.addEventListener('mousedown',e=>e.preventDefault());
+msel.onclick=()=>addNote(selR);
 
 async function renameLogs(o,n){ // 파일명을 바꾸면 글자수 기록도 새 이름으로 옮김
  if(DC[o]){DC[n]=DC[o];delete DC[o];dcSave()}}
@@ -428,7 +486,6 @@ function startEdit(x,y){if(!reading)return;reading=false;setEditable();
 let tapT=0,tapX=0,tapY=0;
 ed.addEventListener('touchend',e=>{if(!reading||e.changedTouches.length!==1)return;const t=e.changedTouches[0],n=Date.now();
  if(n-tapT<350&&Math.abs(t.clientX-tapX)<30&&Math.abs(t.clientY-tapY)<30){e.preventDefault();tapT=0;startEdit(t.clientX,t.clientY)}else{tapT=n;tapX=t.clientX;tapY=t.clientY}});
-ed.addEventListener('dblclick',e=>{if(reading)startEdit(e.clientX,e.clientY)});
 setEditable();
 /* 자판이 올라와도 위 메뉴가 화면 밖으로 밀려 나가지 않게 */
 if(window.visualViewport){const vv=visualViewport,fix=()=>{document.body.style.height=vv.height+'px';if(scrollY)scrollTo(0,0)};vv.addEventListener('resize',fix);vv.addEventListener('scroll',fix);addEventListener('scroll',()=>{if(scrollY)scrollTo(0,0)})}
@@ -451,7 +508,7 @@ function pipUpd(ws,wos,b){pipLast=[ws,wos,b];if(!pipW)return;const d=pipW.docume
 if('documentPictureInPicture'in window)$('bpip').hidden=false;
 $('bpip').onclick=async()=>{if(pipW){pipW.close();return}
  try{pipW=await documentPictureInPicture.requestWindow({width:300,height:120})}catch(e){return say('글자수 창을 열 수 없어요')}
- const d=pipW.document;d.title='tdtd 글자수';
+ const d=pipW.document;d.title='TDTD 글자수';
  const st=d.createElement('style');st.textContent=`html,body{margin:0;height:100%;background:#fff;color:#111827;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;overflow:hidden}
 body{container-type:size;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2cqh}
 .r{display:flex;align-items:flex-end;gap:3.5cqw;white-space:nowrap}.c{display:flex;flex-direction:column;align-items:center}
@@ -467,7 +524,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
 addEventListener('appinstalled',()=>{dp=null;$('bin').hidden=true});
 $('bin').onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;return}
  let had=false;try{had=navigator.getInstalledRelatedApps&&(await navigator.getInstalledRelatedApps()).length>0}catch(e){}
- alert((had?'tdtd가 이미 이 기기에 설치돼 있어요.\n':'')+'지금은 바로 설치할 수 없어요.\n이미 깔려 있다면 기존 tdtd를 지우고 이 페이지를 새로고침하면 설치 버튼이 동작해요.\n또는 크롬 주소창 오른쪽의 설치 아이콘(또는 메뉴 ⋮ → "앱 설치")을 눌러도 돼요.')};
+ alert((had?'TDTD가 이미 이 기기에 설치돼 있어요.\n':'')+'지금은 바로 설치할 수 없어요.\n이미 깔려 있다면 기존 TDTD를 지우고 이 페이지를 새로고침하면 설치 버튼이 동작해요.\n또는 크롬 주소창 오른쪽의 설치 아이콘(또는 메뉴 ⋮ → "앱 설치")을 눌러도 돼요.')};
 $('brl').onclick=async()=>{await flush();dirty=false;location.reload()};
 $('gb1').onclick=pick;$('bd').onclick=async()=>{await flush();pick()};
 $('gb2').onclick=async()=>{try{if(await saved.requestPermission({mode:'readwrite'})==='granted'){dir=saved;await init()}}catch(e){}};
