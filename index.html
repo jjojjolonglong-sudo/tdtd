@@ -52,6 +52,13 @@ mark.hl{background:var(--hl);color:inherit;padding:0}
 #ed.narrow mark.hl[data-memo]{text-decoration:underline dotted var(--mmhd);text-underline-offset:3px}
 #ml{position:absolute;left:0;top:0;width:0;height:0}
 #mlv{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+/* 1,000자 눈금 (공백 포함, 아래 줄 '전체' 숫자와 같은 기준) — 휴대폰에선 안 보여요 */
+:root{--tk:#d1d5db;--tkt:#b4bac4}
+#tkl{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;user-select:none}
+.tk{position:absolute;width:7px;height:0;border-top:1px solid var(--tk)}
+.tk span{position:absolute;right:11px;top:-7px;font:10px/14px system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--tkt);white-space:nowrap;font-variant-numeric:tabular-nums}
+#tkl.bare .tk span{display:none}
+@media (max-width:760px),(hover:none) and (pointer:coarse){#tkl,#btk{display:none!important}}
 #mlv path{fill:none;stroke:var(--ln);stroke-width:1}
 .mm{position:absolute;background:var(--mmb);border-left:2px solid var(--mmbd);padding:3px 24px 3px 9px;z-index:10}
 .mm textarea,#mpt{display:block;width:100%;border:0;outline:0;background:none;resize:none;overflow:hidden;padding:0;margin:0;font:.85rem/1.45 system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--mtx)}
@@ -81,7 +88,7 @@ footer{position:fixed;left:0;right:0;bottom:0;display:flex;gap:16px;align-items:
 @media (max-width:760px),(hover:none) and (pointer:coarse){#ed{font-size:18px}#hc{display:none}header{padding:6px 10px}.g{gap:3px}.tb{padding:0 6px}.sep{margin:0 2px}}   /* 휴대폰: 본문 18px, 위 글자수 줄은 숨김(아래 줄에 있음) */
 #gate p{max-width:440px;line-height:1.7;font-size:15px;margin:0}
 /* ---------- 스킨: 포스터 (prps 포스터 스킨과 같은 색 — 미색 종이·파란 잉크·코랄 분홍) ---------- */
-body.sk-poster{--ink:#1c3a80;--line:#2a60c6;--muted:#7584ad;--side:#e9e6cf;--card:#f4f2e3;--pink:#f8dcd8;--coral:#ef7f86;--coral2:#e05d68;--soft:rgba(42,96,198,.35);
+body.sk-poster{--tk:rgba(42,96,198,.4);--tkt:rgba(42,96,198,.55);--ink:#1c3a80;--line:#2a60c6;--muted:#7584ad;--side:#e9e6cf;--card:#f4f2e3;--pink:#f8dcd8;--coral:#ef7f86;--coral2:#e05d68;--soft:rgba(42,96,198,.35);
  --hl:#f9cfcb;--hlh:#f3a9ac;--mmb:#f8dcd8;--mmbd:#ef7f86;--mmh:#f5c3bf;--mmhd:#e05d68;--ln:rgba(42,96,198,.4);--lnh:#e05d68;--mtx:#1c3a80;
  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .16 0 0 0 0 .38 0 0 0 0 .78 0 0 0 .1 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
  background:var(--card) var(--grain);color:var(--ink)}
@@ -148,12 +155,13 @@ body.sk-poster{--ink:#1c3a80;--line:#2a60c6;--muted:#7584ad;--side:#e9e6cf;--car
   <button id="bm" class="tb sw" title="여백">여백 중간</button>
   <button id="bv" class="tb tg on" title="날짜별 글자수 기록">기록</button>
   <button id="bmo" class="tb tg on" title="형광펜·메모 보이기/숨기기">메모</button>
+  <button id="btk" class="tb tg on" title="본문 왼쪽에 1,000자(공백 포함)마다 눈금">눈금</button>
  </div>
 </header>
 <div id="stale" class="hide"><span id="stt"></span><button id="sre">다시 불러오기</button><button id="sgo">그래도 이걸로 쓰기</button></div>
 <div id="area">
  <aside id="pomo"><div><button id="pb">초기화</button> <b id="pd" style="margin-left:6px;color:#374151"></b></div><div id="pl"></div></aside>
- <main id="main"><div id="wrap"><div id="ed" contenteditable="false" spellcheck="false"></div><svg id="mlv" aria-hidden="true"></svg><div id="ml"></div></div></main>
+ <main id="main"><div id="wrap"><div id="ed" contenteditable="false" spellcheck="false"></div><div id="tkl" aria-hidden="true"></div><svg id="mlv" aria-hidden="true"></svg><div id="ml"></div></div></main>
 </div>
 <footer><span id="st">폴더 미지정</span><span id="cc">오늘 0 (0) / 전체 0 (0)</span></footer>
 <script>
@@ -247,7 +255,7 @@ function showDC(f,ws,wos){const N=v=>v.toLocaleString(),c=f.cur,s=new Date(c.t),
  const el=[row('ph','지금',`${N(ws-c.ws)} (${N(wos-c.wos)})`),...f.days.slice(-10).reverse().map(x=>row('pd',md(x.d),`${N(x.ws)} (${N(x.wos)})`))];
  $('pl').replaceChildren(...el)}
 let rT=0;function refresh(now){clearTimeout(rT);const f=()=>{tidyMarks();const t=txt(ed).trim(),ws=t.length,wos=t.replace(/\s/g,'').length,f=dcOf(ws,wos),b=f.cur,N=v=>v.toLocaleString();
- ed.classList.toggle('blank',!t);$('cc').textContent=`오늘 ${N(ws-b.ws)} (${N(wos-b.wos)}) / 전체 ${N(ws)} (${N(wos)})`;$('hct').textContent=N(ws-b.ws);$('hca').textContent=N(ws);pipUpd(ws,wos,b);showDC(f,ws,wos);layout();layoutMemos()};now?f():rT=setTimeout(f,200)}
+ ed.classList.toggle('blank',!t);$('cc').textContent=`오늘 ${N(ws-b.ws)} (${N(wos-b.wos)}) / 전체 ${N(ws)} (${N(wos)})`;$('hct').textContent=N(ws-b.ws);$('hca').textContent=N(ws);pipUpd(ws,wos,b);showDC(f,ws,wos);layout();layoutMemos();drawTicks()};now?f():rT=setTimeout(f,200)}
 function keepVisible(){
  const s=getSelection();if(!s.rangeCount)return;let b=s.getRangeAt(0).getBoundingClientRect();
  if(!b.height){const k=blockOf(s.anchorNode);if(!k)return;b=k.getBoundingClientRect()}
@@ -268,7 +276,7 @@ function ui(){
  ed.style.fontSize=(ZB+ZO[zI])+'px';$('bz').textContent=ZB+ZO[zI];
  ed.style.fontFamily=FONTS[S.font][1];ed.style.lineHeight=LEAD[S.lead];ed.classList.toggle('ind',!!S.indent);ed.classList.toggle('gap',!!S.para);
  $('bf').textContent=FONTS[S.font][0];$('bl').textContent=LEAD[S.lead].toFixed(1);$('bm').textContent='여백 '+MARG[S.margin];
- $('bi').classList.toggle('on',!!S.indent);$('bp').classList.toggle('on',!!S.para);$('bv').classList.toggle('on',pomoOn);$('bmo').classList.toggle('on',memoOn);
+ $('bi').classList.toggle('on',!!S.indent);$('bp').classList.toggle('on',!!S.para);$('bv').classList.toggle('on',pomoOn);$('bmo').classList.toggle('on',memoOn);$('btk').classList.toggle('on',tickOn);
  $('pomo').style.display=pomoOn?'flex':'none';layout();relayout()}
 async function persist(){
  const o={font:FK[S.font],indent:!!S.indent,leading:LK[S.lead],para:!!S.para,margin:MOB?pcMargin:S.margin};   // 휴대폰의 여백은 PC 설정에 안 씀
@@ -281,6 +289,7 @@ const cyc=(k,n)=>()=>{S[k]=(S[k]+1)%n;ui();persist()};
 $('bf').onclick=cyc('font',3);$('bl').onclick=cyc('lead',3);$('bm').onclick=cyc('margin',4);
 $('bi').onclick=()=>{S.indent^=1;ui();persist()};$('bp').onclick=()=>{S.para^=1;ui();persist()};
 $('bv').onclick=()=>{pomoOn=!pomoOn;ui()};
+$('btk').onclick=()=>{tickOn=!tickOn;try{localStorage.setItem('tdtd_tick',tickOn?'1':'0')}catch(e){}ui();drawTicks()};
 $('bmo').onclick=()=>{memoOn=!memoOn;try{localStorage.setItem('tdtd_memo',memoOn?'1':'0')}catch(e){}if(!memoOn){mpClose();boxes.forEach(b=>b.el.remove());boxes.clear();activeId=null}ui()};
 /* 정렬: 커서 문단에 적용, 라벨은 현재 문단 기준 */
 const ALI=['M2 3.5h12M2 6.5h12M2 9.5h12M2 12.5h12','M2 3.5h12M2 6.5h8M2 9.5h12M2 12.5h8','M2 3.5h12M4 6.5h8M2 9.5h12M4 12.5h8','M2 3.5h12M6 6.5h8M2 9.5h12M6 12.5h8'];
@@ -468,7 +477,25 @@ function makeBox(id){const el=document.createElement('div'),ta=document.createEl
  el.addEventListener('mouseenter',()=>hot(id,true));el.addEventListener('mouseleave',()=>{if(document.activeElement!==ta)hot(id,false)});
  del.onmousedown=e=>e.preventDefault();del.onclick=()=>removeNote(id);
  return b}
-let lmT=0;function relayout(){if(lmT)return;lmT=requestAnimationFrame(()=>{lmT=0;layoutMemos()})}
+let lmT=0;function relayout(){if(lmT)return;lmT=requestAnimationFrame(()=>{lmT=0;layoutMemos();drawTicks()})}
+/* ---------- 1,000자 눈금 ----------
+   글자수(txt)와 똑같은 규칙으로 글자 위치를 따라가며(문단 끝 줄바꿈도 한 글자, 앞뒤 공백은 뺌) 1,000·2,000…번째 글자가 걸린 줄 높이에 눈금을 그어요.
+   본문은 건드리지 않고 위에 얹는 그림이라 파일에는 아무것도 안 들어가요. 왼쪽 여백이 좁으면 숫자는 빼고 눈금만. */
+let tickOn=true;try{tickOn=localStorage.getItem('tdtd_tick')!=='0'}catch(e){}
+function drawTicks(){const L=$('tkl');if(!tickOn||MOB){if(L.firstChild)L.replaceChildren();return}
+ const N=[];(function w(n,base){let len=0,nl=false;for(const c of n.childNodes){
+   if(c.nodeType===3){const v=c.nodeValue;N.push([c,base+len]);len+=v.length;if(v)nl=v.endsWith('\n')}
+   else if(c.nodeType===1&&!c.classList.contains('memo')){if(c.tagName==='BR'){len++;nl=true}else{const r=w(c,base+len);len+=r[0];if(r[0])nl=r[1];if(BLK.includes(c.tagName)&&len&&!nl){len++;nl=true}}}}
+  return[len,nl]})(ed,0);
+ const full=txt(ed),lead=full.length-full.trimStart().length,ws=full.trim().length,n=Math.floor(ws/1000);
+ if(!n){if(L.firstChild)L.replaceChildren();return}
+ const wr=wrap.getBoundingClientRect(),er=ed.getBoundingClientRect(),x=er.left-wr.left,rg=document.createRange(),out=[];let j=0;
+ for(let k=1;k<=n;k++){const T=lead+k*1000-1;   // 1,000번째 글자 = 0부터 세면 999
+  while(j+1<N.length&&N[j+1][1]<=T)j++;
+  let [nd,st]=N[j]||[];if(!nd)break;let o=T-st;if(o>=nd.nodeValue.length){if(j+1>=N.length)break;[nd,st]=N[j+1];o=0}   // 문단 끝 줄바꿈 자리면 다음 글자 줄
+  rg.setStart(nd,o);rg.setEnd(nd,Math.min(o+1,nd.nodeValue.length));const rc=rg.getClientRects()[0]||rg.getBoundingClientRect();if(!rc.height)continue;
+  out.push(`<div class="tk" style="left:${Math.round(x-11)}px;top:${Math.round(rc.top-wr.top+rc.height/2)}px"><span>${k}k</span></div>`)}
+ L.classList.toggle('bare',x<44);L.innerHTML=out.join('')}
 function layoutMemos(){
  const g=groups(),want=narrow||!memoOn?[]:[...g.keys()].filter(id=>id===activeId||g.get(id).some(m=>m.getAttribute('data-memo')));
  for(const[id,b]of boxes)if(!want.includes(id)&&document.activeElement!==b.ta){b.el.remove();boxes.delete(id)}
