@@ -139,6 +139,7 @@ body.sk-poster{--tk:rgba(42,96,198,.4);--tkt:rgba(42,96,198,.55);--ink:#1c3a80;-
   <button id="be" class="ib txt" title="EPUB 전자책으로 저장 (서식 없이 본문만)"><b>E</b></button>
   <span class="sep"></span>
   <button id="brd" class="ib tg" title="편집 모드 켜기/끄기 — 끄면 읽기 모드(본문은 잠기고, 글을 골라 형광펜·메모만 달 수 있어요)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.6 2.4l3 3L5.5 13.5H2.5v-3z"/><path d="M9 4l3 3"/></svg></button>
+  <button id="bvw" class="ib tg" hidden title="휴대폰 미리보기 창 — 본문을 휴대폰 뷰어처럼 실시간으로 (읽기 전용, 글자수 창과 번갈아 떠요)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.2" y="1.5" width="7.6" height="13" rx="1.3"/><path d="M7 12.6h2"/></svg></button>
   <button id="bpip" class="ib tg" hidden title="글자수만 따로 작은 창으로 (항상 위에 떠 있음)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="3" width="12.4" height="10" rx="1"/><rect x="8.2" y="8.2" width="4.6" height="3.4" fill="currentColor" stroke="none"/></svg></button>
   <button id="bin" class="ib" hidden title="앱 설치"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.2v8M4.9 7.3 8 10.4l3.1-3.1M2.8 13.6h10.4"/></svg></button>
   <button id="bsk" class="ib" title="스킨 바꾸기 (기본 / 포스터)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a6 6 0 1 0 0 12c.8 0 1.2-.5 1.2-1.1 0-.8-.7-1.1-.7-1.7 0-.6.5-1.1 1.1-1.1h1.6A2.8 2.8 0 0 0 14 7.3C14 4.4 11.3 2 8 2z"/><circle cx="5" cy="7.3" r=".6"/><circle cx="6.7" cy="4.7" r=".6"/><circle cx="10" cy="4.7" r=".6"/></svg></button>
@@ -255,7 +256,7 @@ function showDC(f,ws,wos){const N=v=>v.toLocaleString(),c=f.cur,s=new Date(c.t),
  const el=[row('ph','지금',`${N(ws-c.ws)} (${N(wos-c.wos)})`),...f.days.slice(-10).reverse().map(x=>row('pd',md(x.d),`${N(x.ws)} (${N(x.wos)})`))];
  $('pl').replaceChildren(...el)}
 let rT=0;function refresh(now){clearTimeout(rT);const f=()=>{tidyMarks();const t=txt(ed).trim(),ws=t.length,wos=t.replace(/\s/g,'').length,f=dcOf(ws,wos),b=f.cur,N=v=>v.toLocaleString();
- ed.classList.toggle('blank',!t);$('cc').textContent=`오늘 ${N(ws-b.ws)} (${N(wos-b.wos)}) / 전체 ${N(ws)} (${N(wos)})`;$('hct').textContent=N(ws-b.ws);$('hca').textContent=N(ws);pipUpd(ws,wos,b);showDC(f,ws,wos);layout();layoutMemos();drawTicks()};now?f():rT=setTimeout(f,200)}
+ ed.classList.toggle('blank',!t);$('cc').textContent=`오늘 ${N(ws-b.ws)} (${N(wos-b.wos)}) / 전체 ${N(ws)} (${N(wos)})`;$('hct').textContent=N(ws-b.ws);$('hca').textContent=N(ws);pipUpd(ws,wos,b);showDC(f,ws,wos);layout();layoutMemos();drawTicks();vwSync()};now?f():rT=setTimeout(f,200)}
 function keepVisible(){
  const s=getSelection();if(!s.rangeCount)return;let b=s.getRangeAt(0).getBoundingClientRect();
  if(!b.height){const k=blockOf(s.anchorNode);if(!k)return;b=k.getBoundingClientRect()}
@@ -592,6 +593,75 @@ body{container-type:size;display:flex;flex-direction:column;justify-content:cent
  d.head.append(st);d.body.innerHTML='<div class="r"><div class="c"><span class="l">오늘</span><span class="n" id="t">0</span></div><span class="sl">/</span><div class="c"><span class="l">전체</span><span class="n" id="a">0</span></div></div><div class="s" id="s"></div>';
  $('bpip').classList.add('on');pipW.addEventListener('pagehide',()=>{pipW=null;$('bpip').classList.remove('on')});
  if(pipLast)pipUpd(...pipLast);else refresh(true)};
+
+/* ---------- 휴대폰 미리보기 창 (2026-12-11) ----------
+   글자수 창과 같은 '항상 위' 작은 창. 크롬은 이런 창을 한 번에 하나만 띄워서, 열면 글자수 창 자리를 대신해요(반대도 마찬가지).
+   본문을 그대로 베껴 휴대폰 뷰어처럼 보여 주는 읽기 전용 창이에요. 본문을 고치거나 커서를 옮기면 그 자리 쪽으로 따라가요.
+   고를 수 있는 것: 글자 크기 · 들여쓰기 · 문단 간격 · 페이지/스크롤 (이 기기에 기억). 페이지 모드는 왼쪽/오른쪽을 누르거나 ←→·휠로 넘겨요, 가운데를 누르면 설정 줄. */
+var vwW=null;const VFS=[14,15,16,17,18,20];let VW={fs:16,ind:1,gap:1,page:1};try{Object.assign(VW,JSON.parse(localStorage.getItem('tdtd_view')||'{}'))}catch(e){}
+let vwPg=0,vwT=0,vwSelT=0;
+const vwSave=()=>{try{localStorage.setItem('tdtd_view',JSON.stringify(VW))}catch(e){}};
+const VW_CSS=`html,body{margin:0;height:100%;background:#fff;color:#1f1f1f;overflow:hidden;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#vp{position:absolute;left:0;right:0;top:0;bottom:36px;overflow:hidden;padding:30px 22px 0;cursor:default}
+#vc{height:100%;text-align:justify;word-break:break-word;line-height:1.85;letter-spacing:-.01em}
+body.pg #vc{column-fill:auto;column-count:auto;transition:transform .16s ease-out}
+body.sc #vp{overflow-y:auto;scrollbar-width:thin}body.sc #vc{height:auto;padding-bottom:30px}
+#vc div,#vc p{margin:0}body.gap #vc>div,body.gap #vc>p{margin-bottom:1em}
+body.ind #vc,body.ind #vc div,body.ind #vc p{text-indent:1em}
+#vc mark{background:none;color:inherit}
+#vf{position:absolute;left:22px;right:22px;bottom:0;height:36px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;color:#a3a3a3;font-variant-numeric:tabular-nums}
+#vn{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vpn{white-space:nowrap}
+#vbar{position:absolute;left:0;right:0;top:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:6px 8px;background:#fff;border-bottom:1px solid #e5e7eb;box-shadow:0 2px 6px rgba(0,0,0,.06);font:12px system-ui,-apple-system,'Segoe UI','Malgun Gothic',sans-serif;z-index:5}
+#vbar.hide{display:none}
+#vbar button{height:24px;padding:0 7px;border:1px solid #d1d5db;background:#fff;color:#4b5563;font:inherit;cursor:pointer}
+#vbar button.on{background:#111827;border-color:#111827;color:#fff}#vbar button:disabled{opacity:.35;cursor:default}
+#vbar .fs{min-width:22px;text-align:center;color:#111827;font-variant-numeric:tabular-nums}#vbar .sp{flex:1}`;
+function vwApply(){if(!vwW)return;const d=vwW.document,b=d.body;
+ b.className=(VW.page?'pg':'sc')+(VW.ind?' ind':'')+(VW.gap?' gap':'');d.getElementById('vc').style.fontSize=VW.fs+'px';
+ const q=i=>d.getElementById(i);q('vfs').textContent=VW.fs;q('vm').disabled=VW.fs<=VFS[0];q('vpl').disabled=VW.fs>=VFS[VFS.length-1];
+ q('vi').classList.toggle('on',!!VW.ind);q('vg').classList.toggle('on',!!VW.gap);q('vpm').textContent=VW.page?'페이지':'스크롤';vwLay(true)}
+/* 페이지 나누기: 글 상자를 창 너비 한 칸짜리 세로 단(column)으로 흘려 보내고, 한 칸씩 옆으로 밀어 넘겨요 */
+function vwStride(){return vwW.document.getElementById("vp").clientWidth}   // 한 장 = 칸 너비(창 - 좌우 여백 44) + 칸 사이(44) = 창 너비
+function vwPages(){const vc=vwW.document.getElementById('vc');return Math.max(1,Math.round((vc.scrollWidth+44)/vwStride()))}
+function vwLay(keep){if(!vwW)return;const d=vwW.document,vp=d.getElementById('vp'),vc=d.getElementById('vc'),W=vp.clientWidth-44;
+ if(VW.page){vc.style.columnWidth=W+'px';vc.style.columnGap='44px';vc.style.width=W+'px';const n=vwPages();vwPg=Math.min(Math.max(0,vwPg),n-1);
+  if(!keep)vc.style.transition='none';vc.style.transform=`translateX(${-vwPg*vwStride()}px)`;if(!keep){vc.offsetWidth;vc.style.transition=''}}
+ else{vc.style.columnWidth='';vc.style.columnGap='';vc.style.width='';vc.style.transform=''}
+ vwFoot()}
+function vwFoot(){if(!vwW)return;const d=vwW.document,vp=d.getElementById('vp');d.getElementById('vn').textContent=name.replace(/\.(md|txt|html?)$/i,'');
+ d.getElementById('vpn').textContent=VW.page?`${vwPg+1} / ${vwPages()}`:Math.round(vp.scrollHeight>vp.clientHeight?vp.scrollTop/(vp.scrollHeight-vp.clientHeight)*100:100)+'%'}
+function vwGo(n){if(!vwW||!VW.page)return;vwPg=n;vwLay(true)}
+/* 본문 커서 자리 → 미리보기에서 같은 자리(같은 구조로 베꼈으니 노드 경로가 같아요) */
+function vwFollow(){if(!vwW)return;const s=getSelection();if(!s.rangeCount||!ed.contains(s.focusNode))return;
+ const path=[];let n=s.focusNode;while(n&&n!==ed){path.unshift([...n.parentNode.childNodes].indexOf(n));n=n.parentNode}
+ const d=vwW.document,vc=d.getElementById('vc'),vp=d.getElementById('vp');let m=vc;for(const i of path){m=m&&m.childNodes[i]}if(!m)return;
+ let rc;if(m.nodeType===3){const r=d.createRange(),o=Math.min(s.focusOffset,m.length);r.setStart(m,o);r.collapse(true);rc=r.getClientRects()[0];if(!rc&&m.length){r.setStart(m,Math.max(0,o-1));r.setEnd(m,Math.max(1,o));rc=r.getBoundingClientRect()}}
+ if(!rc)rc=(m.nodeType===1?m:m.parentNode).getBoundingClientRect();const cr=vc.getBoundingClientRect();
+ if(VW.page){const p=Math.floor((rc.left-cr.left+1)/vwStride());if(p!==vwPg){vwPg=p;vwLay(true)}}
+ else{const y=rc.top-cr.top;if(y<vp.scrollTop+20||y>vp.scrollTop+vp.clientHeight-60)vp.scrollTop=y-vp.clientHeight/3;vwFoot()}}
+function vwSync(){if(!vwW)return;clearTimeout(vwT);vwT=setTimeout(()=>{if(!vwW)return;const d=vwW.document,vc=d.getElementById('vc');
+ vc.replaceChildren(...[...ed.childNodes].map(n=>d.importNode(n,true)));vwLay(true);vwFollow()},250)}
+document.addEventListener('selectionchange',()=>{if(!vwW)return;clearTimeout(vwSelT);vwSelT=setTimeout(vwFollow,300)});
+if('documentPictureInPicture'in window)$('bvw').hidden=false;
+$('bvw').onclick=async()=>{if(vwW){vwW.close();return}
+ try{vwW=await documentPictureInPicture.requestWindow({width:390,height:760})}catch(e){return say('미리보기 창을 열 수 없어요')}
+ const d=vwW.document;d.title='TDTD 미리보기';const st=d.createElement('style');st.textContent=VW_CSS;d.head.append(st);
+ d.body.innerHTML='<div id="vp"><div id="vc"></div></div><div id="vf"><span id="vn"></span><span id="vpn"></span></div>'+
+  '<div id="vbar" class="hide"><button id="vm" title="글자 작게">가−</button><span class="fs" id="vfs"></span><button id="vpl" title="글자 크게">가+</button>'+
+  '<button id="vi">들여쓰기</button><button id="vg">문단 간격</button><span class="sp"></span><button id="vpm" title="페이지 넘김 ↔ 스크롤"></button></div>';
+ const q=i=>d.getElementById(i),vp=q('vp'),bar=q('vbar');
+ q('vm').onclick=()=>{const i=VFS.indexOf(VW.fs);VW.fs=VFS[Math.max(0,(i<0?2:i)-1)];vwSave();vwApply();vwFollow()};
+ q('vpl').onclick=()=>{const i=VFS.indexOf(VW.fs);VW.fs=VFS[Math.min(VFS.length-1,(i<0?2:i)+1)];vwSave();vwApply();vwFollow()};
+ q('vi').onclick=()=>{VW.ind^=1;vwSave();vwApply()};q('vg').onclick=()=>{VW.gap^=1;vwSave();vwApply();vwFollow()};
+ q('vpm').onclick=()=>{VW.page^=1;vwSave();vwApply();vwFollow()};
+ vp.addEventListener('click',e=>{const x=e.clientX/vwW.innerWidth;if(!VW.page||(x>.3&&x<.7)){bar.classList.toggle('hide');return}
+  bar.classList.add('hide');vwGo(vwPg+(x>=.7?1:-1))});
+ vp.addEventListener('scroll',()=>{if(!VW.page)vwFoot()},{passive:true});
+ let wl=0;vp.addEventListener('wheel',e=>{if(!VW.page)return;e.preventDefault();const t=Date.now();if(t-wl<220||Math.abs(e.deltaY)<4)return;wl=t;vwGo(vwPg+(e.deltaY>0?1:-1))},{passive:false});
+ d.addEventListener('keydown',e=>{if(!VW.page)return;if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();vwGo(vwPg+1)}else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();vwGo(vwPg-1)}});
+ vwW.addEventListener('resize',()=>{vwLay();vwFollow()});
+ $('bvw').classList.add('on');vwW.addEventListener('pagehide',()=>{vwW=null;$('bvw').classList.remove('on')});
+ vwApply();vc0();function vc0(){q('vc').replaceChildren(...[...ed.childNodes].map(n=>d.importNode(n,true)));vwLay();vwFollow()}};
 /* 앱 설치: 설치된 앱으로 열면 버튼 숨김. 크롬이 허락하면 바로 설치, 아니면 방법 안내 */
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 let dp=null;if(!(matchMedia('(display-mode: standalone)').matches||navigator.standalone))$('bin').hidden=false;
