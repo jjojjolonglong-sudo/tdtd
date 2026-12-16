@@ -305,7 +305,11 @@ function showDC(f,ws,wos){const N=v=>v.toLocaleString(),c=f.cur,s=new Date(c.t),
  const row=(cl,a,b)=>{const d=document.createElement('div');d.className='pe '+cl;[a,b].forEach(x=>{const e=document.createElement('span');e.textContent=x;d.append(e)});return d};
  const el=[row('ph','지금',`${N(ws-c.ws)} (${N(wos-c.wos)})`),...f.days.slice(-10).reverse().map(x=>row('pd',md(x.d),`${N(x.ws)} (${N(x.wos)})`))];
  $('pl').replaceChildren(...el)}
-let rT=0;function refresh(now){clearTimeout(rT);const f=()=>{tidyMarks();const t=txt(ed).trim(),ws=t.length,wos=t.replace(/\s/g,'').length,f=dcOf(ws,wos),b=f.cur,N=v=>v.toLocaleString();
+/* 문단을 합치거나 할 때 크롬이 조각에 몰래 적어 두는 글자 크기·글꼴(style)을 지워요. 남으면 미리보기 창·글씨 크기 바꾸기에서 그 글자만 크기가 달라 보여요. 문단 정렬만 남겨요 */
+let compo=false;ed.addEventListener('compositionstart',()=>compo=true);ed.addEventListener('compositionend',()=>{compo=false;refresh()});
+function tidyStyle(){if(compo)return;ed.querySelectorAll('[style],font').forEach(e=>{const a=e.parentNode===ed||BLK.includes(e.tagName)?e.style.textAlign:'';
+ if(a){if(e.style.length>1)e.setAttribute('style','text-align: '+a+';')}else e.removeAttribute('style');if(e.tagName==='FONT')['size','face','color'].forEach(k=>e.removeAttribute(k))})}
+let rT=0;function refresh(now){clearTimeout(rT);const f=()=>{tidyMarks();tidyStyle();const t=txt(ed).trim(),ws=t.length,wos=t.replace(/\s/g,'').length,f=dcOf(ws,wos),b=f.cur,N=v=>v.toLocaleString();
  ed.classList.toggle('blank',!t);$('cc').textContent=`오늘 ${N(ws-b.ws)} (${N(wos-b.wos)}) / 전체 ${N(ws)} (${N(wos)})`;$('hct').textContent=N(ws-b.ws);$('hca').textContent=N(ws);pipUpd(ws,wos,b);showDC(f,ws,wos);layout();layoutMemos();drawTicks();vwSync()};now?f():rT=setTimeout(f,200)}
 function keepVisible(){
  const s=getSelection();if(!s.rangeCount)return;let b=s.getRangeAt(0).getBoundingClientRect();
@@ -665,6 +669,7 @@ body.pg #vc{column-fill:auto;column-count:auto;transition:transform .16s ease-ou
 body.sc #vp{overflow-y:auto;scrollbar-width:thin}body.sc #vc{height:auto;padding-bottom:30px}
 #vc div,#vc p{margin:0}body.gap #vc>div,body.gap #vc>p{margin-bottom:1em}
 body.ind #vc,body.ind #vc div,body.ind #vc p{text-indent:1em}
+#vc *{font-size:inherit!important;font-family:inherit!important;line-height:inherit!important;letter-spacing:inherit!important}
 #vc mark{background:none;color:inherit}
 #vf{position:absolute;left:22px;right:22px;bottom:0;height:36px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:11px;color:#a3a3a3;font-variant-numeric:tabular-nums}
 #vn{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vpn{white-space:nowrap}
