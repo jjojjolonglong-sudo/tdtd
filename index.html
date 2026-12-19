@@ -101,7 +101,7 @@ footer{position:fixed;left:0;right:0;bottom:0;display:flex;gap:16px;align-items:
 /* ---------- 스킨: 포스터 (prps 포스터 스킨과 같은 색 — 미색 종이·파란 잉크·코랄 분홍) ---------- */
 body.sk-poster{--tk:rgba(42,96,198,.4);--tkt:rgba(42,96,198,.55);--ink:#1c3a80;--line:#2a60c6;--muted:#7584ad;--side:#e9e6cf;--card:#f4f2e3;--pink:#f8dcd8;--coral:#ef7f86;--coral2:#e05d68;--soft:rgba(42,96,198,.35);
  --hl:#f9cfcb;--hlh:#f3a9ac;--mmb:#f8dcd8;--mmbd:#ef7f86;--mmh:#f5c3bf;--mmhd:#e05d68;--ln:rgba(42,96,198,.4);--lnh:#e05d68;--mtx:#1c3a80;
- --desk:#e9e6cf;--pgbg:#fbfaf0;--pgln:#2a60c6;
+ --desk:#e9e6cf;--pgbg:#fbfaf0;--pgln:#2a60c6;--hov:rgba(42,96,198,.12);--scrim:rgba(28,58,128,.12);--onc:var(--ink);
  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .16 0 0 0 0 .38 0 0 0 0 .78 0 0 0 .1 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
  background:var(--card) var(--grain);color:var(--ink)}
 .sk-poster header{background:var(--pink) var(--grain);border-bottom:1.5px solid var(--line)}
@@ -110,7 +110,7 @@ body.sk-poster{--tk:rgba(42,96,198,.4);--tkt:rgba(42,96,198,.55);--ink:#1c3a80;-
 .sk-poster .tb:hover{background:var(--line);color:var(--card)}
 .sk-poster .tg{border-color:var(--soft);color:var(--muted)}
 .sk-poster .tg.on,.sk-poster .ib.tg.on{background:var(--line);border-color:var(--line);color:var(--card)}
-.sk-poster .ib{color:var(--line)}.sk-poster .ib:hover{background:rgba(42,96,198,.12)}
+.sk-poster .ib{color:var(--line)}.sk-poster .ib:hover{background:var(--hov)}
 .sk-poster .ib.sw{background:transparent;border:1.5px solid var(--line);color:var(--line)}.sk-poster .ib.sw:hover{background:var(--line);color:var(--card)}
 .sk-poster .ib.tg{color:var(--muted);border:1.5px solid var(--soft)}
 .sk-poster .fb{background:var(--card);border:1.5px solid var(--line);color:var(--ink);font-weight:600}.sk-poster .fb .cv{stroke:var(--line)}
@@ -121,8 +121,8 @@ body.sk-poster{--tk:rgba(42,96,198,.4);--tkt:rgba(42,96,198,.55);--ink:#1c3a80;-
 .sk-poster .mm{border-left-width:2px}
 .sk-poster .mdel,.sk-poster #mpd{color:var(--muted)}.sk-poster .mdel:hover,.sk-poster #mpd:hover{color:var(--coral2)}
 .sk-poster .mm textarea::placeholder,.sk-poster #mpt::placeholder{color:var(--muted)}
-.sk-poster #msel{background:var(--coral);color:var(--ink);font-weight:600;box-shadow:none}
-.sk-poster #mp{background:rgba(28,58,128,.12)}
+.sk-poster #msel{background:var(--coral);color:var(--onc);font-weight:600;box-shadow:none}
+.sk-poster #mp{background:var(--scrim)}
 .sk-poster #mp .sh{background:var(--card) var(--grain);border-top:1.5px solid var(--line);box-shadow:0 -3px 0 var(--coral)}
 .sk-poster #mpq{color:var(--muted)}
 .sk-poster #pomo button{background:transparent;border:1.5px solid var(--line);color:var(--line);font-weight:600}.sk-poster #pomo button:hover{background:var(--line);color:var(--card)}
@@ -132,6 +132,23 @@ body.sk-poster{--tk:rgba(42,96,198,.4);--tkt:rgba(42,96,198,.55);--ink:#1c3a80;-
 .sk-poster .menu button{color:var(--ink)}.sk-poster .menu button:hover,.sk-poster #fm button.cur{background:var(--pink)}
 .sk-poster #fm .nw{color:var(--line);border-top:1.5px solid var(--soft)}
 .sk-poster #gate{background:var(--card) var(--grain)}.sk-poster .pri{background:var(--line);color:var(--card);border:0;box-shadow:3px 3px 0 var(--coral)}.sk-poster .pri:hover{background:var(--ink);color:var(--card)}
+/* ---------- 포스터 색 바꾸기 (구조는 포스터 그대로, 색만) — prps와 같은 색 ---------- */
+/* 레몬: 버터 미색 종이·보라 잉크·레몬 그림자 */
+body.sk-poster.sk-lemon{--tk:rgba(107,79,198,.4);--tkt:rgba(107,79,198,.55);--ink:#2e2468;--line:#6b4fc6;--muted:#8a80b4;--side:#efe8c9;--card:#f8f4de;--pink:#e4dcf3;--coral:#f3cf4b;--coral2:#d9a91c;--soft:rgba(107,79,198,.35);
+ --hl:#f7e49b;--hlh:#f0d15e;--mmb:#ece6f8;--mmbd:#f3cf4b;--mmh:#e1d8f5;--mmhd:#d9a91c;--ln:rgba(107,79,198,.4);--lnh:#d9a91c;--mtx:#2e2468;
+ --desk:#efe8c9;--pgbg:#fcfaee;--pgln:#6b4fc6;--hov:rgba(107,79,198,.12);--scrim:rgba(46,36,104,.14);--onc:#2e2468;
+ --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .42 0 0 0 0 .31 0 0 0 0 .78 0 0 0 .09 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");}
+/* 피스타치오: 연두 미색 종이·숲색 잉크·복숭아 그림자 */
+body.sk-poster.sk-pista{--tk:rgba(47,122,88,.4);--tkt:rgba(47,122,88,.55);--ink:#1d4434;--line:#2f7a58;--muted:#7a9a89;--side:#dfe9d6;--card:#eff4e6;--pink:#fbdccd;--coral:#f59c7d;--coral2:#e0775a;--soft:rgba(47,122,88,.35);
+ --hl:#fbd3c2;--hlh:#f7b59c;--mmb:#fbe6dc;--mmbd:#f59c7d;--mmh:#f8d5c6;--mmhd:#e0775a;--ln:rgba(47,122,88,.4);--lnh:#e0775a;--mtx:#1d4434;
+ --desk:#dfe9d6;--pgbg:#f8faf2;--pgln:#2f7a58;--hov:rgba(47,122,88,.12);--scrim:rgba(29,68,52,.14);--onc:#1d4434;
+ --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .18 0 0 0 0 .48 0 0 0 0 .35 0 0 0 .09 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");}
+/* 미드나잇(다크): 남색 밤 종이·크림 글씨·분홍 잉크·버터 그림자 */
+body.sk-poster.sk-night{color-scheme:dark;--tk:rgba(243,169,182,.35);--tkt:rgba(243,169,182,.55);--ink:#f3eedb;--line:#f3a9b6;--muted:#9aa2c8;--side:#181d38;--card:#1e2444;--pink:#2b3263;--coral:#f6d67a;--coral2:#e9bf4f;--soft:rgba(243,169,182,.35);
+ --hl:rgba(255,140,170,.34);--hlh:rgba(255,140,170,.6);--mmb:#2a315c;--mmbd:#f3a9b6;--mmh:#343c6e;--mmhd:#f6d67a;--ln:rgba(243,169,182,.45);--lnh:#f6d67a;--mtx:#f3eedb;
+ --desk:#141833;--pgbg:#232a52;--pgln:rgba(243,169,182,.55);--hov:rgba(243,169,182,.14);--scrim:rgba(8,10,24,.5);--onc:#1e2444;
+ --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 .92 0 0 0 0 .85 0 0 0 .05 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");}
+.sk-night #ed ::selection,.sk-night #ti::selection{background:rgba(246,214,122,.35)}
 </style></head><body>
 <div id="gate" class="hide">
  <p>원고를 안전하게 보관하기 위해 저장 폴더를 선택하고 권한을 허용해주세요.<br><small style="color:#6b7280">브라우저 데이터를 삭제하면 폴더 연결이 끊어질 수 있습니다. 같은 폴더를 다시 연결하면 원고가 그대로 불러와집니다.</small></p>
@@ -736,12 +753,12 @@ addEventListener('appinstalled',()=>{dp=null;$('bin').hidden=true});
 $('bin').onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;return}
  let had=false;try{had=navigator.getInstalledRelatedApps&&(await navigator.getInstalledRelatedApps()).length>0}catch(e){}
  alert((had?'TDTD가 이미 이 기기에 설치돼 있어요.\n':'')+'지금은 바로 설치할 수 없어요.\n이미 깔려 있다면 기존 TDTD를 지우고 이 페이지를 새로고침하면 설치 버튼이 동작해요.\n또는 크롬 주소창 오른쪽의 설치 아이콘(또는 메뉴 ⋮ → "앱 설치")을 눌러도 돼요.')};
-/* 스킨: 기본 / 포스터 (기기마다 따로 기억) */
-const SKINS=[['basic','기본','#ffffff'],['poster','포스터','#f8dcd8']];
-function setSkin(k){const x=SKINS.find(v=>v[0]===k)||SKINS[0];SKINS.forEach(v=>document.body.classList.toggle('sk-'+v[0],v===x));
+/* 스킨: 기본 / 포스터 / 레몬 / 피스타치오 / 미드나잇 (기기마다 따로 기억) */
+const SKINS=[['basic','기본','#ffffff'],['poster','포스터','#f8dcd8'],['lemon','레몬','#e4dcf3',1],['pista','피스타치오','#fbdccd',1],['night','미드나잇','#2b3263',1]];   /* 1 = 포스터 구조에 색만 바꾼 것 */
+function setSkin(k){const x=SKINS.find(v=>v[0]===k)||SKINS[0];SKINS.forEach(v=>document.body.classList.toggle('sk-'+v[0],v===x||(v[0]==='poster'&&!!x[3])));
  document.querySelector('meta[name=theme-color]').content=x[2];try{localStorage.setItem('tdtd_skin',x[0])}catch(e){}return x}
 try{setSkin(localStorage.getItem('tdtd_skin')||'basic')}catch(e){setSkin('basic')}
-$('bsk').onclick=()=>{const i=SKINS.findIndex(v=>document.body.classList.contains('sk-'+v[0]));say('스킨: '+setSkin(SKINS[(i+1)%SKINS.length][0])[1])};
+$('bsk').onclick=()=>{const i=SKINS.findLastIndex(v=>document.body.classList.contains('sk-'+v[0]));say('스킨: '+setSkin(SKINS[(i+1)%SKINS.length][0])[1])};
 $('brl').onclick=async()=>{await flush();dirty=false;location.reload()};
 $('gb1').onclick=pick;$('bd').onclick=async()=>{await flush();pick()};
 $('gb2').onclick=async()=>{try{if(await saved.requestPermission({mode:'readwrite'})==='granted'){dir=saved;await init()}}catch(e){}};
